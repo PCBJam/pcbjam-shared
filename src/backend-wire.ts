@@ -33,6 +33,17 @@ export const YDOC_CONTENT_TYPE = "application/x-pcbjam-ydoc";
  */
 export const YDOC_REPRESENTATION_HEADER = "x-pcbjam-representation";
 
+/**
+ * Request header (value `1`) on a negotiated ydoc GET: the editor is about to
+ * join this doc's room and wants the room's state to apply BEFORE it
+ * subscribes, so the socket only carries the diff. The backend answers from
+ * the room itself, waking it if cold, never from the at-rest blob: the room's
+ * load may compact the blob into a fresh CRDT history, and a client holding
+ * the old one must never merge it in. 200 = a (gzip) ydoc body, 204 = no
+ * state, connect without a preload.
+ */
+export const YDOC_PRELOAD_HEADER = "x-pcbjam-preload";
+
 /** Whether a response to a negotiated file GET carries a ydoc rather than text. */
 export function isYdocResponse(res: {
   headers: { get(name: string): string | null };
