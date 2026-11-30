@@ -37,6 +37,12 @@ export type GatewayClientMsg =
        *  answers `suberr` 409 {@link GENERATION_REFUSED}; absent ⇒ the
        *  session predates generations and is accepted as-is. */
       gen?: number;
+      /** The CRDT history this channel's document belongs to (ysync 0015), as
+       *  a `hist` control named it; "" for an empty document. A gateway
+       *  answers another history with `suberr` 409 {@link HISTORY_REFUSED}
+       *  (active) or `reset` (passive): two histories must never be merged.
+       *  Absent ⇒ a client of before 0015. */
+      hist?: string;
     }
   | { t: "act"; ch: number }
   | { t: "unsub"; ch: number };
@@ -74,6 +80,19 @@ export interface GatewayFileChange {
  * edits stay in the tab for an explicit recovery path.
  */
 export const GENERATION_REFUSED = "generation";
+
+/**
+ * The document's CRDT history was replaced (ysync 0015) and this channel's
+ * document belongs to another: `suberr` status 409 with this message to a
+ * channel that named its history, {@link GENERATION_REFUSED} to one that
+ * cannot (a client of before 0015 stops and asks for a reload on that). Only
+ * this document is affected; its unsent edits cannot be merged.
+ */
+export const HISTORY_REFUSED = "history";
+
+export function isHistoryRefusal(status: number, message: string): boolean {
+  return status === 409 && message === HISTORY_REFUSED;
+}
 export const GENERATION_CLOSE_CODE = 4409;
 export function isGenerationRefusal(status: number, message: string): boolean {
   return status === 409 && message === GENERATION_REFUSED;
@@ -129,6 +148,9 @@ export type GatewayServerMsg =
    *  clocks the new epoch does not know (0004 §2.3). Merging would duplicate
    *  the layout: the client must drop its doc and subscribe afresh. */
   | { t: "reset"; ch: number }
+  /** The history the document belongs to (ysync 0015), before the channel's
+   *  first document frame of it: kept, and sent with the next `sub`. */
+  | { t: "hist"; ch: number; id: string }
   /** Project files changed on the files route (project-sync 0002). `seq` is
    *  per-ProjectRoom monotonic: a gap means frames were missed (reconnect,
    *  or an oversized batch) and the listing must be refetched. Hints are a
@@ -155,7 +177,7 @@ export function parseGatewayClientMsg(text: string): GatewayClientMsg | null {
     return null;
   }
   if (raw === null || typeof raw !== "object") return null;
-  const m = raw as { t?: unknown; ch?: unknown; doc?: unknown; mode?: unknown; gen?: unknown };
+  const m = raw as { t?: unknown; ch?: unknown; doc?: unknown; mode?: unknown; gen?: unknown; hist?: unknown };
   if (!isChannelId(m.ch)) return null;
   if (m.t === "sub") {
     if (typeof m.doc !== "string" || !m.doc) return null;
@@ -164,6 +186,10 @@ export function parseGatewayClientMsg(text: string): GatewayClientMsg | null {
     if (m.gen !== undefined) {
       if (typeof m.gen !== "number" || !Number.isInteger(m.gen) || m.gen < 0) return null;
       sub.gen = m.gen;
+    }
+    if (m.hist !== undefined) {
+      if (typeof m.hist !== "string" || m.hist.length > 64) return null;
+      sub.hist = m.hist;
     }
     return sub;
   }
@@ -184,6 +210,7 @@ export function parseGatewayServerMsg(text: string): GatewayServerMsg | null {
   const m = raw as {
     t?: unknown;
     ch?: unknown;
+    id?: unknown;
     status?: unknown;
     message?: unknown;
   };
@@ -196,6 +223,9 @@ export function parseGatewayServerMsg(text: string): GatewayServerMsg | null {
       status: m.status,
       message: typeof m.message === "string" ? m.message : "",
     };
+  }
+  if (m.t === "hist") {
+    return typeof m.id === "string" && m.id ? { t: "hist", ch: m.ch, id: m.id } : null;
   }
   if (m.t === "resync") return { t: "resync", ch: m.ch };
   if (m.t === "touched") return { t: "touched", ch: m.ch };
