@@ -612,34 +612,43 @@ export function compactYdocUpdate(
   opts: { ratio?: number } = {},
 ): YdocCompaction | null {
   const ratio = opts.ratio ?? 3;
+  const old = readForCompaction(update);
+  if (!old) return null;
+  const { version } = old;
+  const out = new Y.Doc();
+  try {
+    docToY(old.kdoc, out); // fresh doc → stamped SEXPR_VERSION_CURRENT
+    for (const [key, entries] of old.extras) {
+      const to = out.getMap<unknown>(key);
+      for (const [k, val] of entries) to.set(k, val);
+    }
+    const compacted = Y.encodeStateAsUpdate(out);
+    if (version < SEXPR_VERSION_CURRENT) return { update: compacted, fromVersion: version, reason: "version-upgrade" };
+    if (update.length > ratio * compacted.length) return { update: compacted, fromVersion: version, reason: "compaction" };
+    return null;
+  } finally {
+    out.destroy();
+  }
+}
+
+/**
+ * The content of a stored state, without its Y.Doc: a function of its own, so that the old document is garbage by
+ * the time the new one is built. Both at once is what a big board's rebuild ran out of memory on (ysync 0015).
+ */
+function readForCompaction(
+  update: Uint8Array,
+): { version: number; kdoc: KicadDoc; extras: Array<[string, Array<[string, unknown]>]> } | null {
   const src = new Y.Doc();
   try {
     Y.applyUpdate(src, update);
     const version = ydocSexprVersion(src);
     if (version > SEXPR_VERSION_CURRENT) return null;
     if (src.getMap(Y_KDOC_META).get("root") === undefined) return null;
-
-    const kdoc = yToDoc(src);
-    const out = new Y.Doc();
-    try {
-      docToY(kdoc, out); // fresh doc → stamped SEXPR_VERSION_CURRENT
-      for (const key of KDOC_EXTRA_ROOT_MAPS) {
-        const from = src.getMap<unknown>(key);
-        if (from.size === 0) continue;
-        const to = out.getMap<unknown>(key);
-        from.forEach((val, k) => to.set(k, cloneYValue(val)));
-      }
-      const compacted = Y.encodeStateAsUpdate(out);
-      if (version < SEXPR_VERSION_CURRENT) {
-        return { update: compacted, fromVersion: version, reason: "version-upgrade" };
-      }
-      if (update.length > ratio * compacted.length) {
-        return { update: compacted, fromVersion: version, reason: "compaction" };
-      }
-      return null;
-    } finally {
-      out.destroy();
-    }
+    const extras = KDOC_EXTRA_ROOT_MAPS.map((key): [string, Array<[string, unknown]>] => [
+      key,
+      [...src.getMap<unknown>(key)].map(([k, val]): [string, unknown] => [k, cloneYValue(val)]),
+    ]).filter(([, entries]) => entries.length > 0);
+    return { version, kdoc: yToDoc(src), extras };
   } finally {
     src.destroy();
   }
