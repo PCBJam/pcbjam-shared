@@ -79,8 +79,7 @@ export interface PackageHostOptions {
     /** KiCad's highlight of items and nets for a while; an empty request clears it. */
     highlight?(request: { ids: string[]; nets: string[]; durationMs: number }): Promise<{ highlighted: string[]; missing: string[]; nets: string[]; missingNets: string[] }>;
     onDisconnected(message: string): void;
-    /** Run `exports.*` in the editor on the open board instead of on the server (plugins 0029, the
-     *  `pluginBrowserExports` toggle). Unset, exports run on the server. */
+    /** Run `exports.*` in the editor on the open board instead of on the server (plugins 0029). Unset, exports run on the server. */
     browserExports?: BrowserExporter;
     /**
      * A hosted page on localhost (the dev stack, plugins 0025 §12) reloaded itself after its
@@ -142,7 +141,7 @@ export interface PackageHostOptions {
      *  URLs, and an activation only once a call needs the server. From the editor's installed list,
      *  never from a plugin. */
     hashServing?: { userId: string; uiOrigin: string; placementEnabled: boolean; editsEnabled?: boolean };
-    /** Direct sites (plugins 0022 M3), from the session's `pluginNetwork`: the plugin's granted
+    /** Direct sites (plugins 0022 M3): the plugin's granted
      *  `network` sites become reachable from its Worker, and only those. */
     network?: boolean;
 }
