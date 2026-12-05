@@ -172,6 +172,8 @@ export const METHODS = {
     // The shown schematic sheet as the engine sees it: placed symbols, and nets with their pins.
     'schematic.symbols': request('documents:read', empty),
     'schematic.connectivity': request('documents:read', empty),
+    // Every reference of the open schematic's hierarchy, with the sheet instance and file it is on.
+    'schematic.references': request('documents:read', empty),
     // KiCad's Update PCB from Schematic on the open board (plugins 0025 §5.4): a dry run lists the
     // changes; a real run is one undo step, and anything that removes or rewires waits for the
     // user's approval in the editor's own dialog, never the plugin's.
@@ -251,7 +253,7 @@ export function pngBytes(base64: string): Uint8Array {
  */
 /** Edits a recent server check vouches for (LIMITS.editLeaseMs); the server counts each edit when it lands. */
 export const LEASED_EDITS: ReadonlySet<string> = new Set(['board.edit', 'schematic.edit']);
-export const LEASED_READS: ReadonlySet<string> = new Set(['context.get', 'project.getInfo', 'documents.list', 'documents.getCurrent', 'documents.snapshot', 'documents.poll', 'schematic.symbols', 'schematic.connectivity', 'tour.status',
+export const LEASED_READS: ReadonlySet<string> = new Set(['context.get', 'project.getInfo', 'documents.list', 'documents.getCurrent', 'documents.snapshot', 'documents.poll', 'schematic.symbols', 'schematic.connectivity', 'schematic.references', 'tour.status',
     'documents.exportStart', 'documents.exportRead', 'board.geometryStart', 'items.list', 'items.get', 'selection.get']);
 /** Bound before stringify/recursive schema work. Return a detached JSON value. */
 export function boundedJSON(value: unknown, maxBytes: number): any {

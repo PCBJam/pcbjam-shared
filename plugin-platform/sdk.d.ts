@@ -17,6 +17,9 @@ type PCBJamSheetSymbol = {uuid:string;libId:string;ref:string;value:string;footp
 /** A net with a pin on the shown sheet. Power symbols name their net (`+5V`) but their own `#PWR` pins are
  *  not listed; unconnected pins sit alone in `unconnected-(REF-PadN)`. `noConnect`: an X marks the pin. */
 type PCBJamSheetNet = {net:string;pins:{uuid:string;ref:string;libId:string;pin:string;name:string;noConnect:boolean}[]};
+/** A reference of the hierarchy: the symbol's uuid, the sheet instance's KIID path (a repeated sheet's copies have
+ *  their own references) and that sheet's project file. */
+type PCBJamSheetReference = {ref:string;uuid:string;sheet:string;file:string};
 /** Where a pointer or tour step points: `tool:<action>`, `menu:<Title>[/<Item>]`, `dialog:<CLASS>[/control:<type>[:<label>]]`,
  *  `item:<uuid>`, `footprint:<REF>` (PCB editor), `symbol:<REF>` (schematic editor), `area:x,y,w,h` / `point:x,y` (world IU),
  *  `tooltip:<text>`; in tours also `new:<libId>`. */
@@ -59,7 +62,7 @@ type PCBJamTourCond =
 type PCBJamTour = {id:string;title?:string;editor:'eeschema'|'pcbnew';closable?:boolean;
   steps:(Omit<PCBJamPointer,'target'> & {id:string;target?:PCBJamTarget;celebrate?:'rainbow';when?:PCBJamTourCond;until:PCBJamTourCond})[]};
 // BEGIN GENERATED HOST METHODS
-type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "editor.frame";
+type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "schematic.references" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "editor.frame";
 // END GENERATED HOST METHODS
 /** How KiCad writes the Gerber files of `exports.run('gerbers', ...)`. Left out: as before. */
 type PCBJamGerberOptions = {
@@ -133,6 +136,9 @@ declare const pcbjam: {
     Promise<{status:'saved';library:string;symbolLibId?:string;footprintLibId?:string}|{status:'cancelled'}>};
   /** Schematic editor only (needs `documents:read`): the shown sheet as the engine sees it. */
   schematic:{symbols():Promise<PCBJamSheetSymbol[]>;connectivity():Promise<PCBJamSheetNet[]>;
+    /** Schematic editor, needs `documents:read`: every reference of the open schematic's hierarchy, on every sheet,
+     *  power symbols left out. Pass one to `editor.frame({refs})` to take the person to it. */
+    references():Promise<PCBJamSheetReference[]>;
     /** Schematic editor, shown sheet, needs `schematic:write`. Like `board.edit` for `(symbol …)`, `(wire …)`,
      *  `(junction …)`, `(no_connect …)`, labels, `(text …)` and shapes; `libSymbols` carries `(symbol "Lib:Name" …)`
      *  definitions for symbols the sheet doesn't have yet. */

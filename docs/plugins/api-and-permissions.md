@@ -69,6 +69,7 @@ permissions. `context.get()` needs no additional permission.
 | `parts.save({displayName, symbol?, footprint?, place})` | `library:write-parts` | Save a symbol and/or footprint the plugin ships into its own team library after the user confirms; optionally place the symbol. saved (library, lib ids) or cancelled. |
 | `schematic.symbols()` | `documents:read` | Schematic editor: placed symbols on the shown sheet with uuid, libId, ref, value, footprint, angle, mirror and position (x, y). |
 | `schematic.connectivity()` | `documents:read` | Schematic editor: nets with a pin on the shown sheet, each pin with uuid, ref, libId, pin, name and noConnect. |
+| `schematic.references()` | `documents:read` | Schematic editor: every reference of the hierarchy (power symbols left out), each with its uuid, sheet instance and project file; editor.frame({refs}) takes the person to one. |
 | `board.updateFromSchematic({dryRun, deleteUnused?})` | `board:write` | KiCad’s Update PCB from Schematic on the open board. A dry run lists the report and the changes the user must approve; a real run is one undo step, and anything that removes or rewires waits for the user’s approval in the editor’s own dialog: previewed, applied or declined. |
 | `editor.pickPoint({prompt})` | `editor:interact` | The user clicks a point on the canvas, after your prompt: `{x, y}` in mm on the document’s grid, or null when they press Esc. |
 | `editor.openFile({path})` | `project:navigate` | Open another file of this project in the editor after the user confirms: opened or cancelled. |
@@ -92,7 +93,7 @@ feature uses: every extra line is a reason to decline.
 | `files:save-html` | Request a web page download, confirmed by you; the page contains this plugin's code, which runs when you open the file | `files.saveHtml` |
 | `editor:place-items` | Request item placement, confirmed by you in the editor | `editor.requestPlacement` |
 | `project:read-info` | Read metadata and file names in the current project | `project.getInfo`, `documents.list` |
-| `documents:read` | Read the current editor document, including all its items and embedded symbols | `documents.getCurrent`, `documents.snapshot`, `documents.poll`, `documents.exportStart`, `documents.exportRead`, `board.geometryStart`, `items.list`, `items.get`, `schematic.symbols`, `schematic.connectivity` |
+| `documents:read` | Read the current editor document, including all its items and embedded symbols | `documents.getCurrent`, `documents.snapshot`, `documents.poll`, `documents.exportStart`, `documents.exportRead`, `board.geometryStart`, `items.list`, `items.get`, `schematic.symbols`, `schematic.connectivity`, `schematic.references` |
 | `editor:read-selection` | Read selected item IDs in the current editor | `selection.get` |
 | `editor:select` | Change which items are selected in the current editor | `editor.select` |
 | `storage:local` | Store local data for this plugin, account and project | `storage.get`, `storage.set`, `storage.delete`, `storage.list` |

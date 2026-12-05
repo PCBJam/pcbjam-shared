@@ -128,7 +128,7 @@ export interface PackageHostOptions {
     }>;
     /** The shown schematic sheet (overlay-system 0003): placed symbols and nets with their pins, as
      *  JSON-safe arrays. Absent outside the schematic editor or on engines without these reads. */
-    sheet?: { symbols(): unknown[]; connectivity(): unknown[] };
+    sheet?: { symbols(): unknown[]; connectivity(): unknown[]; references?(): unknown[] };
     /** Draw the confirmation, then open `url` in a new tab (noopener). Never navigate the editor. */
     openExternal?(proposal: { url: string; site: string }, signal: AbortSignal): Promise<{ status: 'opened' | 'cancelled' }>;
     /** Test-only trusted configuration; publisher manifests cannot set origins. */
@@ -326,6 +326,8 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             return !!options.tours;
         if (method === 'parts.save')
             return !!options.savePart && !options.context().readOnly;
+        if (method === 'schematic.references')
+            return !!options.sheet?.references && options.context().tool === 'eeschema';
         if (method.startsWith('schematic.'))
             return !!options.sheet && options.context().tool === 'eeschema';
         if (method === 'context.get' || method.startsWith('files.'))
@@ -704,6 +706,8 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
                 return { symbols: options.sheet!.symbols() };
             case 'schematic.connectivity':
                 return { nets: options.sheet!.connectivity() };
+            case 'schematic.references':
+                return { references: options.sheet!.references!() };
             case 'editor.requestPlacement': {
                 requirePermission('editor:place-items');
                 exact(params, ['label', 'sexpr']);
