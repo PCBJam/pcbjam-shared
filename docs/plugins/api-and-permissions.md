@@ -74,7 +74,7 @@ permissions. `context.get()` needs no additional permission.
 | `editor.openFile({path})` | `project:navigate` | Open another file of this project in the editor after the user confirms: opened or cancelled. |
 | `identity.token({audience?})` | None extra | A signed token for this plugin's own site (hosted UI only), valid 5 minutes; each claim needs its identity:* permission. |
 | `editor.highlight({ids?, nets?, durationMs?})` | `editor:overlay` | KiCad's own highlight of items and nets for a while, replacing the previous one; empty clears it. Changes nothing. |
-| `editor.frame({x, y, halfW, halfH} or {refs})` | `editor:overlay` | Move the person's view (on a sheet, the sheet on screen): to an area (centre and half-extents in mm), or around parts by reference (a pin's `C1.1` frames its part). Returns the area shown and the parts found. Changes nothing. |
+| `editor.frame({x, y, halfW, halfH} or {refs}, file?)` | `editor:overlay` | Move the person's view: to an area (centre and half-extents in mm), or around parts by reference (a pin's `C1.1` frames its part). On a sheet it is the sheet on screen; `file` (a sheet's project path) goes to that sheet of the hierarchy first. Returns the area shown and the parts found. Changes nothing. |
 <!-- END GENERATED HOST API -->
 
 ## Permissions

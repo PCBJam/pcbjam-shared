@@ -190,14 +190,17 @@ export const METHODS = {
         nets: z.array(z.string().min(1).max(256)).max(32).optional(),
         durationMs: z.number().int().min(500).max(60000).optional(),
     }).strict()),
-    // Move the person's view (on a sheet, the sheet on screen): to an area in mm, or around parts
-    // by reference (a pin's `C1.1` frames its part). Changes nothing in the document.
+    // Move the person's view (on a sheet, the sheet on screen, or the one `file` names): to an area
+    // in mm, or around parts by reference (a pin's `C1.1` frames its part). Changes nothing in the
+    // document.
     'editor.frame': request('editor:overlay', z.object({
         x: z.number().finite().min(-10000).max(10000).optional(),
         y: z.number().finite().min(-10000).max(10000).optional(),
         halfW: z.number().finite().positive().max(10000).optional(),
         halfH: z.number().finite().positive().max(10000).optional(),
         refs: z.array(z.string().min(1).max(64)).min(1).max(100).optional(),
+        // A sheet's project path: the schematic editor goes to that sheet of the hierarchy first.
+        file: z.string().min(1).max(500).optional(),
     }).strict().refine(v => v.refs
         ? [v.x, v.y, v.halfW, v.halfH].every(n => n === undefined)
         : [v.x, v.y, v.halfW, v.halfH].every(n => n !== undefined), 'Give either x, y, halfW and halfH, or refs')),

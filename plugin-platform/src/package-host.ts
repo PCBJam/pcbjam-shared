@@ -79,7 +79,7 @@ export interface PackageHostOptions {
     /** KiCad's highlight of items and nets for a while; an empty request clears it. */
     highlight?(request: { ids: string[]; nets: string[]; durationMs: number }): Promise<{ highlighted: string[]; missing: string[]; nets: string[]; missingNets: string[] }>;
     /** Fit the person's view to an area of the open document in mm, or around parts by reference. */
-    frame?(request: { x?: number; y?: number; halfW?: number; halfH?: number; refs?: string[] }): Promise<{ framed: { x: number; y: number; halfW: number; halfH: number } | null; ids: string[]; missing: string[] }>;
+    frame?(request: { x?: number; y?: number; halfW?: number; halfH?: number; refs?: string[]; file?: string }): Promise<{ framed: { x: number; y: number; halfW: number; halfH: number } | null; ids: string[]; missing: string[]; sheet?: string }>;
     onDisconnected(message: string): void;
     /** Run `exports.*` in the editor on the open board instead of on the server (plugins 0029). Unset, exports run on the server. */
     browserExports?: BrowserExporter;
@@ -682,7 +682,7 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             case 'editor.highlight':
                 return options.highlight!({ ids: params.ids ?? [], nets: params.nets ?? [], durationMs: params.durationMs ?? 5000 });
             case 'editor.frame':
-                return options.frame!(params.refs ? { refs: params.refs } : { x: params.x, y: params.y, halfW: params.halfW, halfH: params.halfH });
+                return options.frame!({ ...(params.refs ? { refs: params.refs } : { x: params.x, y: params.y, halfW: params.halfW, halfH: params.halfH }), ...(params.file ? { file: params.file } : {}) });
             case 'editor.openFile': {
                 // Only a file of this project, as its catalog names it.
                 if (!options.documents!.catalog().some(f => f.name === params.path))

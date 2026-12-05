@@ -257,10 +257,12 @@ declare const pcbjam: {
      *  the first net only), for `durationMs` (500–60000, default 5000). Replaces this plugin's previous highlight;
      *  both lists empty clears it. Needs `editor:overlay`. Changes nothing in the document. */
     highlight(options:{ids?:string[];nets?:string[];durationMs?:number}):Promise<{highlighted:string[];missing:string[];nets:string[];missingNets:string[]}>;
-    /** Move the person's view (on a sheet, the sheet on screen), fitted into the canvas: to an area (centre `x`,`y`
-     *  and half-extents in mm), or around parts by reference (`refs`; a pin's `C1.1` frames its part). `framed` is the
-     *  area shown (null when no reference was found), `ids` the parts framed. Needs `editor:overlay`. Changes nothing. */
-    frame(request:{x:number;y:number;halfW:number;halfH:number}|{refs:string[]}):Promise<{framed:{x:number;y:number;halfW:number;halfH:number}|null;ids:string[];missing:string[]}>;
+    /** Move the person's view, fitted into the canvas: to an area (centre `x`,`y` and half-extents in mm), or around
+     *  parts by reference (`refs`; a pin's `C1.1` frames its part). On a sheet it is the sheet on screen; with `file`
+     *  (a sheet's project path) the schematic editor goes to that sheet of the hierarchy first (`sheet`: the instance
+     *  entered). `framed` is the area shown (null when no reference was found), `ids` the parts framed. Needs
+     *  `editor:overlay`. Changes nothing in the document. */
+    frame(request:({x:number;y:number;halfW:number;halfH:number}|{refs:string[]})&{file?:string}):Promise<{framed:{x:number;y:number;halfW:number;halfH:number}|null;ids:string[];missing:string[];sheet?:string}>;
   };
   identity:{
     /** A signed token for this plugin's own site (a hosted UI only), valid 5 minutes. Send it to your backend and
