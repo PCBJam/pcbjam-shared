@@ -190,6 +190,7 @@ declare const __clearTimer: (message: string) => void;
             pickPoint: (prompt: string) => call('editor.pickPoint', { prompt }),
             openFile: (path: string) => call('editor.openFile', { path }),
             highlight: (options: unknown = {}) => call('editor.highlight', options),
+            frame: (request: unknown) => call('editor.frame', request),
         }),
         identity: Object.freeze({ token: (options: unknown = {}) => call('identity.token', options) }),
         randomUUID: () => uuid(),

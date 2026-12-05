@@ -74,6 +74,7 @@ permissions. `context.get()` needs no additional permission.
 | `editor.openFile({path})` | `project:navigate` | Open another file of this project in the editor after the user confirms: opened or cancelled. |
 | `identity.token({audience?})` | None extra | A signed token for this plugin's own site (hosted UI only), valid 5 minutes; each claim needs its identity:* permission. |
 | `editor.highlight({ids?, nets?, durationMs?})` | `editor:overlay` | KiCad's own highlight of items and nets for a while, replacing the previous one; empty clears it. Changes nothing. |
+| `editor.frame({x, y, halfW, halfH} or {refs})` | `editor:overlay` | Move the person's view (on a sheet, the sheet on screen): to an area (centre and half-extents in mm), or around parts by reference (a pin's `C1.1` frames its part). Returns the area shown and the parts found. Changes nothing. |
 <!-- END GENERATED HOST API -->
 
 ## Permissions
@@ -97,7 +98,7 @@ feature uses: every extra line is a reason to decline.
 | `storage:local` | Store local data for this plugin, account and project | `storage.get`, `storage.set`, `storage.delete`, `storage.list` |
 | `project:export` | Generate export files such as Gerbers, drill files and netlists from the current document on PCBJam's servers | `exports.run`, `exports.runMany`, `exports.readJson`, `exports.bundle` |
 | `ui:open-external` | Open pages of this plugin's approved sites in a new browser tab, after you confirm | `ui.openExternal` |
-| `editor:overlay` | Show guided tours and pointers over the editor, labelled with this plugin's name | `tour.start`, `tour.stop`, `tour.status`, `ui.overlay.show`, `ui.overlay.clear`, `editor.highlight` |
+| `editor:overlay` | Show guided tours and pointers over the editor, labelled with this plugin's name | `tour.start`, `tour.stop`, `tour.status`, `ui.overlay.show`, `ui.overlay.clear`, `editor.highlight`, `editor.frame` |
 | `library:write-parts` | Save parts this plugin ships into its own team library and place them, confirmed by you | `parts.save` |
 | `board:write` | Change and delete items on your boards; each change is one undo step | `board.edit`, `board.updateFromSchematic` |
 | `schematic:write` | Change and delete items on your schematics; each change is one undo step | `schematic.edit` |
