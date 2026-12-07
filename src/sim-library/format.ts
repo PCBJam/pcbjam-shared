@@ -140,6 +140,13 @@ export interface DigitalEmulator {
    * by the name the emulator's adapter asks for them: { "rom.elf": "esp32c3_rev3_rom.elf" }.
    */
   files?: Record<string, string>;
+  /**
+   * The chip's port that is its console, for a board that has one: what the user types goes
+   * there alone. The Arduino Nano ESP32's is "usb" (its USB-C port; its UART0 is the
+   * header's TX and RX). Without it the emulator's adapter decides (esp32sim: UART0, and
+   * USB serial once the firmware talks there alone).
+   */
+  console?: "usb" | "uart0";
   orderParam: string;
 }
 
