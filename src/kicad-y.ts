@@ -906,6 +906,72 @@ export function syncLayoutToY(
   return changed;
 }
 
+/** The file format version a layout declares: its `(version N)` head. */
+export function layoutFormatVersion(layout: readonly Slot[]): number | undefined {
+  for (const s of layout) {
+    if (!("k" in s) || s.k !== "version") continue;
+    const first = s.v[0];
+    const n = first && "atom" in first ? Number(first.atom) : NaN;
+    return Number.isInteger(n) ? n : undefined;
+  }
+  return undefined;
+}
+
+/** Board items still pointing at a net by its number (the pre-KiCad-10 form). */
+function hasNumericNetRef(ydoc: Y.Doc): boolean {
+  for (const item of Object.values(yToDoc(ydoc).items)) {
+    for (const s of item.body) {
+      if (!("k" in s) || s.k !== "net") continue;
+      const first = s.v[0];
+      if (first && "atom" in first && /^\d+$/.test(first.atom)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Bring a doc's LAYOUT up to the file format the editor writes.
+ *
+ * An editor opening a document stored in an older KiCad format rewrites every
+ * item in its own form (the seed's normalization), but the layout stays as the
+ * file had it: the old `(version …)`, the old shape of `(setup …)`, and on
+ * boards the pre-10 net table. The doc is then a mix: an old header over new
+ * items. A file rebuilt from it is read by KiCad under the OLD version's
+ * rules, and a few of those re-interpret new-format content (via protection
+ * flags, pad-to-die delays, a schematic variant's in-BOM flag). It also
+ * differs from every editor save, so the drift check reported it on each
+ * session.
+ *
+ * `fileDoc` is what the editor would save right now. When its format version
+ * is NEWER than the doc's, its layout becomes the doc's (every non-item head,
+ * like a save with no baseline: the editor loaded this very doc, so the
+ * content is the same and only the form differs). A board's net table is
+ * dropped when the editor writes none and no item refers to a net by number
+ * any more; `syncLayoutToY` itself never touches it.
+ *
+ * Never downgrades: a doc at the editor's version or newer is left alone.
+ * Returns true when the layout was upgraded.
+ */
+export function upgradeLayoutFormatToY(fileDoc: KicadDoc, ydoc: Y.Doc, origin: unknown): boolean {
+  const layout = ydoc.getArray<Slot>(Y_KDOC_LAYOUT);
+  const fileVersion = layoutFormatVersion(fileDoc.layout);
+  const roomVersion = layoutFormatVersion(layout.toArray());
+  if (fileVersion === undefined || roomVersion === undefined || roomVersion >= fileVersion) return false;
+  const root = ydoc.getMap(Y_KDOC_META).get("root");
+  if (root !== undefined && root !== fileDoc.root) return false;
+  if (ydocIsHollow(ydoc)) return false;
+
+  const isNet = (s: Slot): boolean => "k" in s && s.k === "net";
+  ydoc.transact(() => {
+    syncLayoutToY(fileDoc, ydoc, origin);
+    if (fileDoc.root === "kicad_pcb" && !fileDoc.layout.some(isNet) && !hasNumericNetRef(ydoc)) {
+      const cur = layout.toArray();
+      for (let i = cur.length - 1; i >= 0; i--) if (isNet(cur[i]!)) layout.delete(i, 1);
+    }
+  }, origin);
+  return true;
+}
+
 /**
  * Insertion client of every live slot in a Y.Array, by index (walks the item
  * chain like `seedDocToY`'s retractor — internal yjs structures stable across
