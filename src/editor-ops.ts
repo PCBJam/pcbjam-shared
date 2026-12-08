@@ -8,6 +8,16 @@ import { z } from "zod";
  * operations, and whoever asks for them (an agent's tools, a plugin) reads these.
  */
 
+/**
+ * A plugin running in a library editor of a project has no project file open: its activation
+ * names this document instead, one per such editor. A real project path never is one (the
+ * editors' own surfaces need a .kicad_sch or .kicad_pcb), and it is authorized by the person's
+ * role in the project, not by a file.
+ */
+export const LIBRARY_EDITOR_DOCUMENTS: Readonly<Record<string, string>> = { "editor:symbol_editor": "@symbol-editor" };
+/** Whether `document` is the one a library editor's surface names. */
+export const isLibraryEditorDocument = (surface: string, document: string): boolean => LIBRARY_EDITOR_DOCUMENTS[surface] === document;
+
 const errorResult = z.object({ error: z.string(), code: z.string() });
 const point = z.tuple([z.number(), z.number()]);
 
