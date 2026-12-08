@@ -192,6 +192,23 @@ export const METHODS = {
         nets: z.array(z.string().min(1).max(256)).max(32).optional(),
         durationMs: z.number().int().min(500).max(60000).optional(),
     }).strict()),
+    // The live simulation of the open schematic (ai-chat 0031): the run the person sees. Reading
+    // it needs simulation:read; Play, Stop and setting a control (a switch, a button, a slider)
+    // need simulation:control. None of them changes the document.
+    'simulation.status': request('simulation:read', empty),
+    'simulation.controls': request('simulation:read', empty),
+    'simulation.read': request('simulation:read', z.object({
+        refs: z.array(z.string().min(1).max(64)).max(200).optional(),
+        settleMs: z.number().int().min(0).max(2000).optional(),
+    }).strict()),
+    'simulation.start': request('simulation:control', empty),
+    'simulation.stop': request('simulation:control', empty),
+    'simulation.setControl': request('simulation:control', z.object({
+        ref: z.string().min(1).max(64),
+        control: z.string().min(1).max(64).optional(),
+        value: z.union([z.number().finite(), z.enum(['on', 'off'])]).optional(),
+        pressMs: z.number().int().min(20).max(5000).optional(),
+    }).strict().refine(v => (v.value === undefined) !== (v.pressMs === undefined), 'Give value or pressMs')),
     // Move the person's view (on a sheet, the sheet on screen, or the one `file` names): to an area
     // in mm, or around parts by reference (a pin's `C1.1` frames its part). Changes nothing in the
     // document.

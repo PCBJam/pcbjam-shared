@@ -76,6 +76,18 @@ export interface PackageHostOptions {
     pickPoint?(prompt: string, signal: AbortSignal): Promise<{ x: number; y: number } | null>;
     /** Open another file of the project after the user confirms. */
     openFile?(path: string, signal: AbortSignal): Promise<{ status: 'opened' | 'cancelled' }>;
+    /**
+     * The live simulation of the open schematic (ai-chat 0031): the session the editor owns.
+     * Left out in an editor without one; every method then answers "not available".
+     */
+    simulation?: {
+        status(): Promise<unknown>;
+        start(signal: AbortSignal): Promise<unknown>;
+        stop(): Promise<unknown>;
+        controls(): Promise<unknown>;
+        setControl(request: { ref: string; control?: string; value?: number | 'on' | 'off'; pressMs?: number }, signal: AbortSignal): Promise<unknown>;
+        read(request: { refs?: string[]; settleMs?: number }, signal: AbortSignal): Promise<unknown>;
+    };
     /** KiCad's highlight of items and nets for a while; an empty request clears it. */
     highlight?(request: { ids: string[]; nets: string[]; durationMs: number }): Promise<{ highlighted: string[]; missing: string[]; nets: string[]; missingNets: string[] }>;
     /** Fit the person's view to an area of the open document in mm, or around parts by reference. */
@@ -340,6 +352,8 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             return !!options.openFile && !!options.documents;
         if (method === 'editor.highlight')
             return !!options.highlight;
+        if (method.startsWith('simulation.'))
+            return !!options.simulation && options.context().tool === 'eeschema';
         if (method === 'editor.frame')
             return !!options.frame;
         if (method === 'identity.token')
@@ -681,6 +695,18 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
                 if (params.audience !== undefined && params.audience !== uiPageOrigin)
                     throw new Error('The audience must be this plugin\'s own site');
                 return platformRequest('activations/' + activation!.id + '/identity-token', 'POST', {}, signal);
+            case 'simulation.status':
+                return options.simulation!.status();
+            case 'simulation.controls':
+                return options.simulation!.controls();
+            case 'simulation.read':
+                return options.simulation!.read({ ...(params.refs ? { refs: params.refs } : {}), ...(params.settleMs !== undefined ? { settleMs: params.settleMs } : {}) }, signal);
+            case 'simulation.start':
+                return options.simulation!.start(signal);
+            case 'simulation.stop':
+                return options.simulation!.stop();
+            case 'simulation.setControl':
+                return options.simulation!.setControl(params, signal);
             case 'editor.highlight':
                 return options.highlight!({ ids: params.ids ?? [], nets: params.nets ?? [], durationMs: params.durationMs ?? 5000 });
             case 'editor.frame':

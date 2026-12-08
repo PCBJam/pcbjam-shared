@@ -76,6 +76,8 @@ permissions. `context.get()` needs no additional permission.
 | `identity.token({audience?})` | None extra | A signed token for this plugin's own site (hosted UI only), valid 5 minutes; each claim needs its identity:* permission. |
 | `editor.highlight({ids?, nets?, durationMs?})` | `editor:overlay` | KiCad's own highlight of items and nets for a while, replacing the previous one; empty clears it. Changes nothing. |
 | `editor.frame({x, y, halfW, halfH} or {refs}, file?)` | `editor:overlay` | Move the person's view: to an area (centre and half-extents in mm), or around parts by reference (a pin's `C1.1` frames its part). On a sheet it is the sheet on screen; `file` (a sheet's project path) goes to that sheet of the hierarchy first. Returns the area shown and the parts found. Changes nothing. |
+| `simulation.status()`, `simulation.controls()`, `simulation.read({refs, settleMs})` | `simulation:read` | The live simulation of the open schematic: whether it runs and what the run left out; the controls a person can change (switches, buttons, sliders) with their values; the values the sheet shows now and the tail of each chip's serial console. Schematic editor only. |
+| `simulation.start()`, `simulation.stop()`, `simulation.setControl({ref, control, value or pressMs})` | `simulation:control` | Play and Stop, as the toolbar button; set one control (a toggle `"on"`/`"off"`, a range to a number, a button held for `pressMs`). Changes what the person watches, never the document. |
 <!-- END GENERATED HOST API -->
 
 ## Permissions
@@ -104,6 +106,8 @@ feature uses: every extra line is a reason to decline.
 | `board:write` | Change and delete items on your boards; each change is one undo step | `board.edit`, `board.updateFromSchematic` |
 | `schematic:write` | Change and delete items on your schematics; each change is one undo step | `schematic.edit` |
 | `editor:interact` | Ask you to click a point on the canvas | `editor.pickPoint` |
+| `simulation:read` | Read the live simulation of the open schematic: whether it runs, its controls and the values it shows | `simulation.status`, `simulation.controls`, `simulation.read` |
+| `simulation:control` | Start and stop the live simulation of the open schematic and set its switches, buttons and sliders; the document is not changed | `simulation.start`, `simulation.stop`, `simulation.setControl` |
 | `project:navigate` | Open another file of this project in the editor, after you confirm | `editor.openFile` |
 | `identity:subject` | Give this plugin's own site a stable ID for you that only this plugin knows | — |
 | `identity:account` | Give this plugin's own site your PCBJam account ID | — |

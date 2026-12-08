@@ -62,7 +62,30 @@ type PCBJamTourCond =
 type PCBJamTour = {id:string;title?:string;editor:'eeschema'|'pcbnew';closable?:boolean;
   steps:(Omit<PCBJamPointer,'target'> & {id:string;target?:PCBJamTarget;celebrate?:'rainbow';when?:PCBJamTourCond;until:PCBJamTourCond})[]};
 // BEGIN GENERATED HOST METHODS
-type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "schematic.references" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "editor.frame";
+type PCBJamSimulationStatus = {
+  state:"idle"|"starting"|"running"|"stopping";
+  outcome?:"starting"|"running"|"stopped"|"not-started"|"ended";
+  problem?:string;
+  leftOut:{ref:string;why:string}[];
+  power:{net:string;volts:number}[];
+  notes:string[];
+};
+type PCBJamSimulationControl = {
+  ref:string; control:string; part:string;
+  kind:"momentary"|"toggle"|"range";
+  /** Now: a toggle's "on"/"off", a range's number, a momentary's "released"/"held". */
+  value:number|"on"|"off"|"released"|"held";
+  min?:number; max?:number;
+};
+type PCBJamSimulationReading = {
+  running:boolean;
+  /** Simulated seconds since the run began. */
+  time?:number;
+  values:{ref:string;part:string;signal:string;value:number;average:number}[];
+  consoles:{ref:string;tail:string;problems:number}[];
+  problem?:string;
+};
+type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "schematic.references" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "editor.frame" | "simulation.status" | "simulation.controls" | "simulation.read" | "simulation.start" | "simulation.stop" | "simulation.setControl";
 // END GENERATED HOST METHODS
 /** How KiCad writes the Gerber files of `exports.run('gerbers', ...)`. Left out: as before. */
 type PCBJamGerberOptions = {
@@ -269,6 +292,25 @@ declare const pcbjam: {
      *  entered). `framed` is the area shown (null when no reference was found), `ids` the parts framed. Needs
      *  `editor:overlay`. Changes nothing in the document. */
     frame(request:({x:number;y:number;halfW:number;halfH:number}|{refs:string[]})&{file?:string}):Promise<{framed:{x:number;y:number;halfW:number;halfH:number}|null;ids:string[];missing:string[];sheet?:string}>;
+  };
+  /** The live simulation of the open schematic (the run the person sees on the sheet). Schematic editor only.
+   *  Reading needs `simulation:read`; `start`, `stop` and `setControl` need `simulation:control`. Nothing here
+   *  changes the document. */
+  simulation:{
+    /** Whether it runs, and what became of the run tried last: the symbols it left out and why, the supply
+     *  wires powered by their names, and the problem that stopped it. */
+    status():Promise<PCBJamSimulationStatus>;
+    /** Play, as the toolbar button. Resolves when it runs, or with why it did not start. */
+    start():Promise<PCBJamSimulationStatus>;
+    stop():Promise<PCBJamSimulationStatus>;
+    /** What a person can change while it runs: per control its symbol, kind and value now. */
+    controls():Promise<PCBJamSimulationControl[]>;
+    /** Set one control: a toggle `"on"`/`"off"`, a range to a number, or a momentary held for `pressMs` and released.
+     *  `control` names it when the symbol has several. */
+    setControl(request:{ref:string;control?:string;value?:number|"on"|"off";pressMs?:number}):Promise<PCBJamSimulationControl>;
+    /** The values the sheet shows now, per symbol, after waiting `settleMs` (at most 2000), and the tail of each
+     *  chip's serial console. */
+    read(options?:{refs?:string[];settleMs?:number}):Promise<PCBJamSimulationReading>;
   };
   identity:{
     /** A signed token for this plugin's own site (a hosted UI only), valid 5 minutes. Send it to your backend and

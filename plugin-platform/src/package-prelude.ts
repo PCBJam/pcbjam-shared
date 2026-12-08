@@ -193,6 +193,14 @@ declare const __clearTimer: (message: string) => void;
             highlight: (options: unknown = {}) => call('editor.highlight', options),
             frame: (request: unknown) => call('editor.frame', request),
         }),
+        simulation: Object.freeze({
+            status: () => call('simulation.status', {}),
+            controls: () => call('simulation.controls', {}),
+            read: (options: unknown = {}) => call('simulation.read', options),
+            start: () => call('simulation.start', {}),
+            stop: () => call('simulation.stop', {}),
+            setControl: (request: unknown) => call('simulation.setControl', request),
+        }),
         identity: Object.freeze({ token: (options: unknown = {}) => call('identity.token', options) }),
         randomUUID: () => uuid(),
     });
