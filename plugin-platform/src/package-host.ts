@@ -146,8 +146,8 @@ export interface PackageHostOptions {
     /** The part open in a library editor of this page (the symbol editor, also as a window of the
      *  schematic editor): read as shown, and replaced as one undo step. Absent on engines without it. */
     part?: {
-        read(kind: 'symbol'): unknown;
-        apply(request: { kind: 'symbol'; label: string; body: string; rev: string }, signal: AbortSignal): Promise<unknown>;
+        read(kind: 'symbol' | 'footprint'): unknown;
+        apply(request: { kind: 'symbol' | 'footprint'; label: string; body: string; rev: string }, signal: AbortSignal): Promise<unknown>;
     };
     /** Draw the confirmation, then open `url` in a new tab (noopener). Never navigate the editor. */
     openExternal?(proposal: { url: string; site: string }, signal: AbortSignal): Promise<{ status: 'opened' | 'cancelled' }>;

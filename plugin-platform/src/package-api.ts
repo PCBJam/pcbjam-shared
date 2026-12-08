@@ -158,13 +158,13 @@ export const METHODS = {
     // one undo step, sent to collaborators like any edit (plugins 0023).
     'board.edit': request('board:write', editInput(false)),
     'schematic.edit': request('schematic:write', editInput(true)),
-    // The part open in a library editor (the symbol editor, also when it was opened from the
-    // schematic editor): read as it is on screen, unsaved changes included, and replaced by a
+    // The part open in a library editor (the symbol or the footprint editor, also when it was
+    // opened from the schematic or the board editor): read as it is on screen, unsaved changes included, and replaced by a
     // changed body as one undo step. Nothing is saved: Save stays the person's. `rev` is what
     // the read answered; an apply made from an older read is refused.
-    'library.current': request('library:read', z.object({ kind: z.enum(['symbol']) }).strict()),
+    'library.current': request('library:read', z.object({ kind: z.enum(['symbol', 'footprint']) }).strict()),
     'library.apply': request('library:write', z.object({
-        kind: z.enum(['symbol']),
+        kind: z.enum(['symbol', 'footprint']),
         label: z.string().min(1).max(100),
         body: z.string().min(1).max(4 * 1024 * 1024),
         rev: z.string().regex(/^[0-9a-f]{16}$/),

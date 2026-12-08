@@ -14,7 +14,7 @@ import { z } from "zod";
  * editors' own surfaces need a .kicad_sch or .kicad_pcb), and it is authorized by the person's
  * role in the project, not by a file.
  */
-export const LIBRARY_EDITOR_DOCUMENTS: Readonly<Record<string, string>> = { "editor:symbol_editor": "@symbol-editor" };
+export const LIBRARY_EDITOR_DOCUMENTS: Readonly<Record<string, string>> = { "editor:symbol_editor": "@symbol-editor", "editor:footprint_editor": "@footprint-editor" };
 /** Whether `document` is the one a library editor's surface names. */
 export const isLibraryEditorDocument = (surface: string, document: string): boolean => LIBRARY_EDITOR_DOCUMENTS[surface] === document;
 
@@ -74,6 +74,20 @@ export const agentPartReadResultSchema = z.union([
     unit: z.number().optional(),
     units: z.number().optional(),
     selectedPins: z.array(z.string()).optional(),
+  }),
+  z.object({
+    open: z.literal(true),
+    kind: z.literal("footprint"),
+    lib: z.string(),
+    name: z.string(),
+    body: z.string(),
+    rev: z.string(),
+    modified: z.boolean(),
+    readOnly: z.boolean(),
+    /** The editor shows a board's own copy of the footprint, not a library item. */
+    fromBoard: z.boolean(),
+    /** The selected items' uuids, as the body's `(uuid …)` of each. */
+    selection: z.array(z.string()),
   }),
   errorResult,
 ]);

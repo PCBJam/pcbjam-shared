@@ -151,7 +151,7 @@ export function validatePackage(input, { legacyDigest = false, allowLocalHostedU
     if (manifest.main !== 'main.js' || manifest.ui !== 'ui.html' || !get('main.js') || !get('ui.html')) fail('main.js and ui.html are required');
     if (Buffer.byteLength(get('main.js')) > 1024 * 1024 || Buffer.byteLength(get('ui.html')) > 512 * 1024) fail('Logic/UI entry exceeds its limit');
   }
-  for (const [key, allowed] of [['surfaces', ['editor:eeschema', 'editor:pcbnew', 'editor:symbol_editor']], ['permissions', [...Object.keys(PERMISSIONS), ...Object.keys(requestedBackendPermissions), ...Object.keys(requestedDirectPermissions), ...Object.keys(hostedPermissions)]]]) {
+  for (const [key, allowed] of [['surfaces', ['editor:eeschema', 'editor:pcbnew', 'editor:symbol_editor', 'editor:footprint_editor']], ['permissions', [...Object.keys(PERMISSIONS), ...Object.keys(requestedBackendPermissions), ...Object.keys(requestedDirectPermissions), ...Object.keys(hostedPermissions)]]]) {
     const values = manifest[key];
     if (!Array.isArray(values) || !values.length || values.length > allowed.length || new Set(values).size !== values.length || values.some(v => !allowed.includes(v))) fail(`Unsupported ${key}`);
   }
