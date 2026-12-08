@@ -265,8 +265,9 @@ declare const pcbjam: {
     geometry(options:PCBJamDocumentRef & {include?:('tracks'|'zones')[]},onRecords?:(records:PCBJamGeometryRecord[])=>unknown|Promise<unknown>):Promise<{revision:number;board:PCBJamGeometryRecord|null;footprints:PCBJamGeometryRecord[];drawings:PCBJamGeometryDrawing[];tracks:PCBJamJSON[];zones:PCBJamGeometryRecord[];count:number}>;
     /** PCB editor only, needs `board:write`. KiCad's Update PCB from Schematic on the open board. `dryRun` answers
      *  what it would change. Otherwise removals and rewires wait for the user's approval in the editor (`declined` if
-     *  they say no); the run is one undo step. Rejects with BUSY while another update runs or waits. */
-    updateFromSchematic(options:{dryRun:boolean;deleteUnused?:boolean}):Promise<
+     *  they say no); the run is one undo step. `relinkByReference` matches footprints to symbols by reference, not by
+     *  symbol id: for symbols that moved to another sheet. Rejects with BUSY while another update runs or waits. */
+    updateFromSchematic(options:{dryRun:boolean;deleteUnused?:boolean;relinkByReference?:boolean}):Promise<
       | {status:'previewed';report:PCBJamUpdateLine[];needsApproval:string[]}
       | {status:'applied';report:PCBJamUpdateLine[];added:string[];approved:string[]}
       | {status:'declined';needsApproval:string[]}

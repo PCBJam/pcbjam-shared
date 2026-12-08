@@ -73,7 +73,7 @@ export interface PackageHostOptions {
     editItems?(proposal: PluginEditProposal, signal: AbortSignal): Promise<PluginEditResult>;
     /** KiCad's Update PCB on the open board (plugins 0025 §5.4). The editor asks the user, in its
      *  own dialog, before a run that removes or rewires; the plugin can't approve it. */
-    updatePcb?(request: { dryRun: boolean; deleteUnused: boolean }, signal: AbortSignal): Promise<unknown>;
+    updatePcb?(request: { dryRun: boolean; deleteUnused: boolean; relinkByReference?: boolean }, signal: AbortSignal): Promise<unknown>;
     /** The user's next click on the canvas, in mm; null when they cancel. */
     pickPoint?(prompt: string, signal: AbortSignal): Promise<{ x: number; y: number } | null>;
     /** Open another file of the project after the user confirms. */
@@ -676,7 +676,7 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
                 options.tours!.clearPointer();
                 return null;
             case 'board.updateFromSchematic': {
-                const result = await options.updatePcb!({ dryRun: params.dryRun, deleteUnused: params.deleteUnused === true }, signal) as
+                const result = await options.updatePcb!({ dryRun: params.dryRun, deleteUnused: params.deleteUnused === true, ...(params.relinkByReference === true ? { relinkByReference: true } : {}) }, signal) as
                     { status?: string; added?: unknown[]; report?: Array<{ severity?: string; text?: string }> } | null;
                 // An applied run is a plugin edit like board.edit (plugins 0023): history names the plugin.
                 // KiCad names the new footprints by reference, so the record holds counts only; its report

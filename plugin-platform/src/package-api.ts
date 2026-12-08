@@ -177,7 +177,7 @@ export const METHODS = {
     // KiCad's Update PCB from Schematic on the open board (plugins 0025 §5.4): a dry run lists the
     // changes; a real run is one undo step, and anything that removes or rewires waits for the
     // user's approval in the editor's own dialog, never the plugin's.
-    'board.updateFromSchematic': request('board:write', z.object({ dryRun: z.boolean(), deleteUnused: z.boolean().optional() }).strict()),
+    'board.updateFromSchematic': request('board:write', z.object({ dryRun: z.boolean(), deleteUnused: z.boolean().optional(), relinkByReference: z.boolean().optional() }).strict()),
     // The user clicks a point on the canvas (mm, on the document's grid); Esc cancels.
     'editor.pickPoint': request('editor:interact', z.object({ prompt: z.string().min(1).max(120) }).strict()),
     // Open another file of this project in the editor, after the user confirms.

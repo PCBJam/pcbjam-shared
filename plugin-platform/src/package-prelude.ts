@@ -162,7 +162,8 @@ declare const __clearTimer: (message: string) => void;
             // Create, change and delete board items as one undoable commit (plugins 0023).
             edit: ({ label, upsert = [], remove = [] }: any = {}) => call('board.edit', { label, upsert, remove }),
             // KiCad's Update PCB from Schematic; removals and rewires wait for the user (plugins 0025 §5.4).
-            updateFromSchematic: ({ dryRun = false, deleteUnused }: any = {}) => call('board.updateFromSchematic', deleteUnused === undefined ? { dryRun } : { dryRun, deleteUnused }),
+            // relinkByReference: footprints are matched to symbols by reference, for symbols that moved to another sheet.
+            updateFromSchematic: ({ dryRun = false, deleteUnused, relinkByReference }: any = {}) => call('board.updateFromSchematic', { dryRun, ...(deleteUnused === undefined ? {} : { deleteUnused }), ...(relinkByReference === undefined ? {} : { relinkByReference }) }),
             // The open PCB as shapes the engine computed. Records arrive as they are produced; with
             // onRecords nothing is retained.
             geometry: async (options: any = {}, onRecords?: (records: unknown[]) => unknown) => {
