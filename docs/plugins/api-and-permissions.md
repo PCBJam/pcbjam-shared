@@ -937,6 +937,29 @@ const result = await pcbjamUI.call('my-command', { x: 1 });
 - **Local development:** where the editor runs on `http://localhost`, a hosted page on
   `http://localhost:<port>` is accepted, and its review needs no proof.
 
+### Follow the editor's theme
+
+The person can run PCBJam in a light or a dark theme, and switch while your panel is open.
+A page that ignores it stays light in a dark editor.
+
+- `pcbjam.context.get()` has `theme`: `"light"` or `"dark"`.
+- A hosted page also gets it in its address, next to the nonce (`#<nonce>&parent=…&theme=dark`),
+  so it can paint in the right theme from its first frame. `connectPcbjamUI(...).theme()`
+  reads it for you.
+- When the person switches, the page gets a `theme.changed` event with `{ theme }`.
+
+```js
+const ui = connectPcbjamUI({ editors });
+const apply = () => document.documentElement.classList.toggle('dark', ui.theme() === 'dark');
+apply();
+ui.on('theme.changed', apply);
+```
+
+A packaged page (no hosted origin) has no address field: ask your logic for
+`context.get()` once, then listen for `theme.changed` (`pcbjamUI.on('theme.changed', …)`).
+The web app's plugin pages (admin, settings) get `&theme=` the same way and are reloaded on
+a switch. On an older editor `theme` is absent: fall back to light or to the system setting.
+
 ### Keep the panel open across files
 
 With `"persistent": true` in `ui`, the panel stays open when the person opens another file,

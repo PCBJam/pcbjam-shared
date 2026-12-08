@@ -41,6 +41,8 @@ export interface EditorContext {
     fileName: string;
     readOnly: boolean;
     canPlaceItems: boolean;
+    /** The editor's theme now. Read on every call: the person can switch it while a panel is open. */
+    theme?: 'light' | 'dark';
     /** The engine applies plugin edits (plugins 0023). Read on every call, like the flags below. */
     canEditItems?: boolean;
     /** Read on every call: the engine module can finish loading after the plugin mounts. */
@@ -476,7 +478,7 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
                 if(result.status!=='opened'&&result.status!=='cancelled')throw new Error('Invalid open result');
                 return {status:result.status};
             }
-            case 'context.get': return { tool: context.tool, fileName: context.fileName, readOnly: context.readOnly, canPlaceItems: available('editor.requestPlacement') && grants.includes('editor:place-items'),
+            case 'context.get': return { tool: context.tool, fileName: context.fileName, readOnly: context.readOnly, ...(context.theme ? { theme: context.theme } : {}), canPlaceItems: available('editor.requestPlacement') && grants.includes('editor:place-items'),
                 methods: Object.keys(METHODS).filter(name => available(name) && (!METHODS[name as Method].permission || grants.includes(METHODS[name as Method].permission!))), limits: LIMITS };
             case 'project.getInfo': {
                 const info = options.documents!.projectInfo();
@@ -867,7 +869,10 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             if(activation?.startup?.uiUrl!==undefined&&activation.startup.uiUrl!==url.href)throw new Error('Plugin UI page changed');
             // Its page can't be told our origin by our UI server: it reads it here, and checks it
             // against the editors it trusts (hosted-ui-sdk.ts).
-            frame.src=url.href+'#'+nonce+'&parent='+encodeURIComponent(location.origin);
+            // The theme too, so the page paints in it from its first frame (a later switch is the
+            // `theme.changed` event).
+            const theme=options.context().theme;
+            frame.src=url.href+'#'+nonce+'&parent='+encodeURIComponent(location.origin)+(theme?'&theme='+theme:'');
         } else if(served) {
             // The published page for this runtime and digest, checked like a ticket's.
             const origin=options.hashServing!.uiOrigin, url=new URL(origin+'/release/'+platformConfiguration()!.runtimeVersion+'/'+pkg.digest);
@@ -959,7 +964,7 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             document.addEventListener('visibilitychange', shown);
             signal.addEventListener('abort', () => document.removeEventListener('visibilitychange', shown), { once: true });
         }
-        /** Push an event to the UI (plugins 0025 §5.3): context, selection or document changes. */
+        /** Push an event to the UI (plugins 0025 §5.3): context, selection, document or theme changes. */
         const emit = (name: string, data: unknown) => {
             if (!closed && connected) uiChannel.port1.postMessage({ type: 'event', name, data });
         };

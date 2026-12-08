@@ -14,16 +14,23 @@ import { hostedFragment } from '../hosted-ui-contract.mjs';
 export interface PcbjamUI {
   ready: Promise<void>;
   call(command: string, params?: unknown): Promise<unknown>;
-  /** Events the editor pushes (plugins 0025 §5.3): context.changed, selection.changed, document.changed. */
+  /** Events the editor pushes (plugins 0025 §5.3): context.changed, selection.changed, document.changed, theme.changed. */
   on(name: string, listener: (data: unknown) => void): () => void;
   /** The editor that framed this page (one of `editors`): where links to PCBJam pages go. */
   editorOrigin: string;
+  /**
+   * The theme of the PCBJam page around this one, now: from the frame's address at the start,
+   * then from each `theme.changed` event. Null when the host did not say (an older editor).
+   */
+  theme(): 'light' | 'dark' | null;
 }
 
 export function connectPcbjamUI({ editors }: { editors: readonly string[] }): PcbjamUI {
   const opened = hostedFragment(location.hash, editors);
   if (!opened) throw new Error('This page runs inside the PCBJam editor');
   const { nonce, parent: parentOrigin } = opened;
+  const asTheme = (value: unknown): 'light' | 'dark' | null => (value === 'light' || value === 'dark' ? value : null);
+  let theme = asTheme(new URLSearchParams(location.hash.replace(/^#[^&]*&?/, '')).get('theme'));
   let port: MessagePort | undefined, id = 0;
   const pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
   const listeners = new Map<string, Set<(data: unknown) => void>>();
@@ -34,6 +41,7 @@ export function connectPcbjamUI({ editors }: { editors: readonly string[] }): Pc
     port = event.ports[0]!;
     port.onmessage = (message) => {
       if (message.data?.type === 'event' && typeof message.data.name === 'string') {
+        if (message.data.name === 'theme.changed') theme = asTheme(message.data.data?.theme) ?? theme;
         for (const listener of listeners.get(message.data.name) ?? []) {
           try {
             listener(message.data.data);
@@ -57,6 +65,7 @@ export function connectPcbjamUI({ editors }: { editors: readonly string[] }): Pc
   return Object.freeze({
     ready,
     editorOrigin: parentOrigin,
+    theme: () => theme,
     on(name: string, listener: (data: unknown) => void) {
       if (!listeners.has(name)) listeners.set(name, new Set());
       listeners.get(name)!.add(listener);

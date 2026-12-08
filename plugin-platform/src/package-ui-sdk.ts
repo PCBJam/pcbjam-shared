@@ -4,7 +4,7 @@ const parentOrigin = '__PLUGIN_PARENT_ORIGIN__';
 const nonce = location.hash.slice(1);
 let port: MessagePort | undefined, id = 0;
 const pending = new Map<number, { resolve(value: unknown): void; reject(error: Error): void; timer: ReturnType<typeof setTimeout> }>();
-// Events the editor pushes (plugins 0025 §5.3): context.changed, selection.changed, document.changed.
+// Events the editor pushes (plugins 0025 §5.3): context.changed, selection.changed, document.changed, theme.changed.
 const listeners = new Map<string, Set<(data: unknown) => void>>();
 let readyResolve!: () => void;
 const ready = new Promise<void>(resolve => { readyResolve = resolve; });

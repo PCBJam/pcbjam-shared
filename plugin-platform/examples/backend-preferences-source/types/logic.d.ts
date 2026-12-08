@@ -169,6 +169,8 @@ declare const pcbjam: {
   handle(command:string,handler:(params:any)=>unknown|Promise<unknown>):void;
   context:{get():Promise<{
     tool:string;fileName:string;readOnly:boolean;canPlaceItems:boolean;
+    /** The editor's theme now. Absent on an editor that does not say. A switch reaches the page as the `theme.changed` event. */
+    theme?:'light'|'dark';
     methods:PCBJamHostMethod[];
     /** Host calls over hostCallsPerWindow are delayed, never rejected. Keep at most pendingHostCalls
      *  in flight: await each call. UI commands over their window stop the plugin. */

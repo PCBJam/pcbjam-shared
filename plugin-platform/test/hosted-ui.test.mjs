@@ -65,6 +65,8 @@ test("a hosted page connects only to an editor it trusts", () => {
   const nonce = "0b9e2a4c-1f3d-4e5a-9b6c-7d8e9f0a1b2c";
   const editors = ["https://editor.pcbjam.com"];
   assert.deepEqual(hostedFragment(`#${nonce}&parent=${encodeURIComponent(editors[0])}`, editors), { nonce, parent: editors[0] });
+  // The editor's theme rides along (the page reads it itself); the nonce and the parent are read as before.
+  assert.deepEqual(hostedFragment(`#${nonce}&parent=${encodeURIComponent(editors[0])}&theme=dark`, editors), { nonce, parent: editors[0] });
   assert.equal(hostedFragment(`#${nonce}&parent=${encodeURIComponent("https://evil.example")}`, editors), null);
   assert.equal(hostedFragment(`#${nonce}`, editors), null);
   assert.equal(hostedFragment(`#not-a-nonce&parent=${encodeURIComponent(editors[0])}`, editors), null);
