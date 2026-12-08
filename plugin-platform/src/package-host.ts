@@ -143,6 +143,12 @@ export interface PackageHostOptions {
     /** The shown schematic sheet (overlay-system 0003): placed symbols and nets with their pins, as
      *  JSON-safe arrays. Absent outside the schematic editor or on engines without these reads. */
     sheet?: { symbols(): unknown[]; connectivity(): unknown[]; references?(): unknown[] };
+    /** The part open in a library editor of this page (the symbol editor, also as a window of the
+     *  schematic editor): read as shown, and replaced as one undo step. Absent on engines without it. */
+    part?: {
+        read(kind: 'symbol'): unknown;
+        apply(request: { kind: 'symbol'; label: string; body: string; rev: string }, signal: AbortSignal): Promise<unknown>;
+    };
     /** Draw the confirmation, then open `url` in a new tab (noopener). Never navigate the editor. */
     openExternal?(proposal: { url: string; site: string }, signal: AbortSignal): Promise<{ status: 'opened' | 'cancelled' }>;
     /** Test-only trusted configuration; publisher manifests cannot set origins. */
@@ -340,6 +346,10 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             return !!options.tours;
         if (method === 'parts.save')
             return !!options.savePart && !options.context().readOnly;
+        if (method === 'library.current')
+            return !!options.part;
+        if (method === 'library.apply')
+            return !!options.part && !options.context().readOnly;
         if (method === 'schematic.references')
             return !!options.sheet?.references && options.context().tool === 'eeschema';
         if (method.startsWith('schematic.'))
@@ -736,6 +746,11 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
                 return { nets: options.sheet!.connectivity() };
             case 'schematic.references':
                 return { references: options.sheet!.references!() };
+            case 'library.current':
+                return options.part!.read(params.kind);
+            case 'library.apply':
+                // One undo step in the library editor's unsaved part; nothing reaches the library.
+                return options.part!.apply(params, signal);
             case 'editor.requestPlacement': {
                 requirePermission('editor:place-items');
                 exact(params, ['label', 'sexpr']);

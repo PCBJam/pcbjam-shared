@@ -44,6 +44,34 @@ export const agentUpdatePcbResultSchema = z.union([
   errorResult,
 ]);
 
+/**
+ * The part open in a library editor (the symbol editor): its body as shown, unsaved changes
+ * included, and `rev`, which an apply made from this read must carry.
+ */
+export const agentPartReadResultSchema = z.union([
+  z.object({ open: z.literal(false) }),
+  z.object({
+    open: z.literal(true),
+    kind: z.literal("symbol"),
+    lib: z.string(),
+    name: z.string(),
+    body: z.string(),
+    rev: z.string(),
+    modified: z.boolean(),
+    readOnly: z.boolean(),
+    fromSchematic: z.boolean(),
+    extends: z.string().optional(),
+    unit: z.number().optional(),
+    units: z.number().optional(),
+    selectedPins: z.array(z.string()).optional(),
+  }),
+  errorResult,
+]);
+/** A changed part applied in the library editor as one undo step (nothing saved); `rev` is the new body's. */
+export const agentPartApplyResultSchema = z.union([z.object({ status: z.literal("applied"), rev: z.string() }), errorResult]);
+
+export type AgentPartReadResult = z.infer<typeof agentPartReadResultSchema>;
+export type AgentPartApplyResult = z.infer<typeof agentPartApplyResultSchema>;
 export type AgentApplyResult = z.infer<typeof agentApplyResultSchema>;
 export type AgentPlaceResult = z.infer<typeof agentPlaceResultSchema>;
 export type AgentReadResult = z.infer<typeof agentReadResultSchema>;

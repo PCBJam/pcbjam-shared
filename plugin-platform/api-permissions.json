@@ -16,6 +16,8 @@
   "library:write-parts": "Save parts this plugin ships into its own team library and place them, confirmed by you",
   "board:write": "Change and delete items on your boards; each change is one undo step",
   "schematic:write": "Change and delete items on your schematics; each change is one undo step",
+  "library:read": "Read the symbol open in the symbol editor, including changes you have not saved",
+  "library:write": "Change the symbol open in the symbol editor; each change is one undo step, and saving stays yours",
   "editor:interact": "Ask you to click a point on the canvas",
   "simulation:read": "Read the live simulation of the open schematic: whether it runs, its controls and the values it shows",
   "simulation:control": "Start and stop the live simulation of the open schematic and set its switches, buttons and sliders; the document is not changed",

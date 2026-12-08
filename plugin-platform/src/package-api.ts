@@ -158,6 +158,17 @@ export const METHODS = {
     // one undo step, sent to collaborators like any edit (plugins 0023).
     'board.edit': request('board:write', editInput(false)),
     'schematic.edit': request('schematic:write', editInput(true)),
+    // The part open in a library editor (the symbol editor, also when it was opened from the
+    // schematic editor): read as it is on screen, unsaved changes included, and replaced by a
+    // changed body as one undo step. Nothing is saved: Save stays the person's. `rev` is what
+    // the read answered; an apply made from an older read is refused.
+    'library.current': request('library:read', z.object({ kind: z.enum(['symbol']) }).strict()),
+    'library.apply': request('library:write', z.object({
+        kind: z.enum(['symbol']),
+        label: z.string().min(1).max(100),
+        body: z.string().min(1).max(4 * 1024 * 1024),
+        rev: z.string().regex(/^[0-9a-f]{16}$/),
+    }).strict()),
     // Guided tours over the editor (overlay-system 0003): a plugin hands the host a declarative
     // tour and the host runs it — plugin logic has no background life to watch the editor. The
     // editor adapter validates the definition itself; here only its size is bounded.
@@ -270,7 +281,7 @@ export function pngBytes(base64: string): Uint8Array {
  */
 /** Edits a recent server check vouches for (LIMITS.editLeaseMs); the server counts each edit when it lands. */
 export const LEASED_EDITS: ReadonlySet<string> = new Set(['board.edit', 'schematic.edit']);
-export const LEASED_READS: ReadonlySet<string> = new Set(['context.get', 'project.getInfo', 'documents.list', 'documents.getCurrent', 'documents.snapshot', 'documents.poll', 'schematic.symbols', 'schematic.connectivity', 'schematic.references', 'tour.status',
+export const LEASED_READS: ReadonlySet<string> = new Set(['context.get', 'project.getInfo', 'documents.list', 'documents.getCurrent', 'documents.snapshot', 'documents.poll', 'schematic.symbols', 'schematic.connectivity', 'schematic.references', 'library.current', 'tour.status',
     'documents.exportStart', 'documents.exportRead', 'board.geometryStart', 'items.list', 'items.get', 'selection.get']);
 /** Bound before stringify/recursive schema work. Return a detached JSON value. */
 export function boundedJSON(value: unknown, maxBytes: number): any {

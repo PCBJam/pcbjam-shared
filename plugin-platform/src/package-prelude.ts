@@ -99,6 +99,11 @@ declare const __clearTimer: (message: string) => void;
             edit: ({ label, upsert = [], remove = [], libSymbols }: any = {}) =>
                 call('schematic.edit', libSymbols === undefined ? { label, upsert, remove } : { label, upsert, remove, libSymbols }),
         }),
+        // The part open in a library editor (needs library:read / library:write).
+        library: Object.freeze({
+            current: (kind: unknown = 'symbol') => call('library.current', { kind }),
+            apply: ({ kind = 'symbol', label, body, rev }: any = {}) => call('library.apply', { kind, label, body, rev }),
+        }),
         exports: Object.freeze({
             // Options travel keyed by kind; `run` takes the ones of its kind.
             run: (kind: unknown, options?: unknown) => call('exports.run', options === undefined ? { kind } : { kind, options: { [String(kind)]: options } }),
