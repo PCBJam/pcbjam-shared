@@ -10,6 +10,12 @@ export interface SchematicEdit {
   remove: string[];
   /** Library definitions the sheet lacks, by lib id, each a `(symbol "<lib id>" …)`. */
   libSymbols: Record<string, string>;
+  /**
+   * Why the person is asked before this edit is applied, in a sentence for them (it places a part
+   * nobody has reviewed yet). An editor shows it on its own approval card and applies the edit
+   * only on their yes; where no editor shows the sheet there is nobody to ask.
+   */
+  ask?: string;
 }
 
 export interface NetlistNet {

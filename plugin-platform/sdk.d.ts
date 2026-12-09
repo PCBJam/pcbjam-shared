@@ -165,7 +165,7 @@ declare const pcbjam: {
     /** Schematic editor, shown sheet, needs `schematic:write`. Like `board.edit` for `(symbol …)`, `(wire …)`,
      *  `(junction …)`, `(no_connect …)`, labels, `(text …)` and shapes; `libSymbols` carries `(symbol "Lib:Name" …)`
      *  definitions for symbols the sheet doesn't have yet. */
-    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[];libSymbols?:string[]}):Promise<PCBJamEditResult>};
+    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[];libSymbols?:string[];ask?:string}):Promise<PCBJamEditResult>};
   handle(command:string,handler:(params:any)=>unknown|Promise<unknown>):void;
   context:{get():Promise<{
     tool:string;fileName:string;readOnly:boolean;canPlaceItems:boolean;
@@ -255,7 +255,7 @@ declare const pcbjam: {
      *  adds it; nets must already exist. `remove` takes top-level item ids. All or nothing: errors carry `code`
      *  (HELD: a collaborator holds an item, MISSING, INVALID, UNKNOWN_NET, BUSY, READ_ONLY). More than 50
      *  items ask the user first (`cancelled`). */
-    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[]}):Promise<PCBJamEditResult>;
+    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[];ask?:string}):Promise<PCBJamEditResult>;
     /** PCB editor only. The open board as shapes the editor computed, so you draw polygons instead of re-deriving
      *  pads, arcs and text: `board` (bbox, outline polygons, net names when tracks/zones are included), one record per
      *  footprint (ref, value, side, pos, angle, bbox, attrs, fields, pads with per-side polygons and hole polygons,

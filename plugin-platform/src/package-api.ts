@@ -17,6 +17,8 @@ const editInput = (libSymbols: boolean) => z.object({
     upsert: z.array(z.object({ sexpr: itemText }).strict()).max(EDIT_LIMITS.items),
     remove: z.array(z.string().uuid()).max(EDIT_LIMITS.items),
     ...(libSymbols ? { libSymbols: z.array(itemText).max(EDIT_LIMITS.libSymbols).optional() } : {}),
+    // Why the user is asked first, whatever the edit's size: the editor shows it on its approval card.
+    ask: z.string().min(1).max(300).optional(),
 }).strict()
     .refine(v => v.upsert.length + v.remove.length >= 1 && v.upsert.length + v.remove.length <= EDIT_LIMITS.items, 'An edit changes 1 to 2000 items')
     .refine(v => jsonSize(v) <= EDIT_LIMITS.totalBytes + 64 * 1024, 'Edit exceeds 4 MiB');

@@ -96,8 +96,8 @@ declare const __clearTimer: (message: string) => void;
             connectivity: async () => ((await call('schematic.connectivity')) as any).nets,
             references: async () => ((await call('schematic.references')) as any).references,
             // Create, change and delete items of the shown sheet as one undoable commit (plugins 0023).
-            edit: ({ label, upsert = [], remove = [], libSymbols }: any = {}) =>
-                call('schematic.edit', libSymbols === undefined ? { label, upsert, remove } : { label, upsert, remove, libSymbols }),
+            edit: ({ label, upsert = [], remove = [], libSymbols, ask }: any = {}) =>
+                call('schematic.edit', { label, upsert, remove, ...(libSymbols === undefined ? {} : { libSymbols }), ...(ask === undefined ? {} : { ask }) }),
         }),
         // The part open in a library editor (needs library:read / library:write).
         library: Object.freeze({
@@ -165,7 +165,7 @@ declare const __clearTimer: (message: string) => void;
         }),
         board: Object.freeze({
             // Create, change and delete board items as one undoable commit (plugins 0023).
-            edit: ({ label, upsert = [], remove = [] }: any = {}) => call('board.edit', { label, upsert, remove }),
+            edit: ({ label, upsert = [], remove = [], ask }: any = {}) => call('board.edit', { label, upsert, remove, ...(ask === undefined ? {} : { ask }) }),
             // KiCad's Update PCB from Schematic; removals and rewires wait for the user (plugins 0025 §5.4).
             // relinkByReference: footprints are matched to symbols by reference, for symbols that moved to another sheet.
             updateFromSchematic: ({ dryRun = false, deleteUnused, relinkByReference }: any = {}) => call('board.updateFromSchematic', { dryRun, ...(deleteUnused === undefined ? {} : { deleteUnused }), ...(relinkByReference === undefined ? {} : { relinkByReference }) }),

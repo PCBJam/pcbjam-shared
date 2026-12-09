@@ -60,7 +60,7 @@ permissions. `context.get()` needs no additional permission.
 | `files.saveBundle({bundleId})` | `files:save` | Trusted download confirmation for a bundle ZIP; download-requested or cancelled. |
 | `editor.requestPlacement({label, sexpr})` | `editor:place-items` | Confirmed symbol placement: placed or cancelled. |
 | `board.edit({label, upsert?, remove?})` | `board:write` | PCB editor: create, change and delete board items (KiCad item text) as one native commit, one undo step, sent to collaborators like any edit. All or nothing; more than 50 items ask the user first. |
-| `schematic.edit({label, upsert?, remove?, libSymbols?})` | `schematic:write` | Schematic editor, shown sheet: like `board.edit` for symbols, wires, labels, text and shapes; `libSymbols` carries definitions the sheet lacks. |
+| `schematic.edit({label, upsert?, remove?, libSymbols?, ask?})` | `schematic:write` | Schematic editor, shown sheet: like `board.edit` for symbols, wires, labels, text and shapes; `libSymbols` carries definitions the sheet lacks. With `ask` (a sentence saying why) the user confirms the edit first, whatever its size; a declined edit answers `{status: "cancelled"}`. |
 | `tour.start(tour, {resume?})` | `editor:overlay` | Run a declarative guided tour over the editor, drawn by PCBJam with the plugin’s name; it keeps running between commands. started, not-active (resume with no active tour) or busy. |
 | `tour.stop()` | `editor:overlay` | Stop the plugin’s tour; its status is kept. |
 | `tour.status()` | `editor:overlay` | The plugin’s tour: id, shown step, length and state (active, done, dismissed or none). |

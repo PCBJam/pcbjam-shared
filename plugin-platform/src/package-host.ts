@@ -55,6 +55,8 @@ export interface PluginEditProposal {
     upsert: { sexpr: string }[];
     remove: string[];
     libSymbols?: string[];
+    /** The plugin's reason for asking the user first; the editor then confirms an edit of any size. */
+    ask?: string;
 }
 export type PluginEditResult = { status: 'applied'; added: string[]; changed: string[]; removed: string[] } | { status: 'cancelled' };
 export interface PackageHostOptions {
