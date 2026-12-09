@@ -61,7 +61,6 @@ type PCBJamTourCond =
  *  leaves them alone; closing your panel then pauses the tour (`resume` continues it). */
 type PCBJamTour = {id:string;title?:string;editor:'eeschema'|'pcbnew';closable?:boolean;
   steps:(Omit<PCBJamPointer,'target'> & {id:string;target?:PCBJamTarget;celebrate?:'rainbow';when?:PCBJamTourCond;until:PCBJamTourCond})[]};
-// BEGIN GENERATED HOST METHODS
 type PCBJamSimulationStatus = {
   state:"idle"|"starting"|"running"|"stopping";
   outcome?:"starting"|"running"|"stopped"|"not-started"|"ended";
@@ -85,7 +84,8 @@ type PCBJamSimulationReading = {
   consoles:{ref:string;tail:string;problems:number}[];
   problem?:string;
 };
-type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "schematic.references" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "editor.frame" | "simulation.status" | "simulation.controls" | "simulation.read" | "simulation.start" | "simulation.stop" | "simulation.setControl";
+// BEGIN GENERATED HOST METHODS
+type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "schematic.references" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "simulation.status" | "simulation.controls" | "simulation.read" | "simulation.start" | "simulation.stop" | "simulation.setControl" | "editor.frame";
 // END GENERATED HOST METHODS
 /** How KiCad writes the Gerber files of `exports.run('gerbers', ...)`. Left out: as before. */
 type PCBJamGerberOptions = {

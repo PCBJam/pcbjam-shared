@@ -75,9 +75,13 @@ permissions. `context.get()` needs no additional permission.
 | `editor.openFile({path})` | `project:navigate` | Open another file of this project in the editor after the user confirms: opened or cancelled. |
 | `identity.token({audience?})` | None extra | A signed token for this plugin's own site (hosted UI only), valid 5 minutes; each claim needs its identity:* permission. |
 | `editor.highlight({ids?, nets?, durationMs?})` | `editor:overlay` | KiCad's own highlight of items and nets for a while, replacing the previous one; empty clears it. Changes nothing. |
+| `simulation.status()` | `simulation:read` | Schematic editor: whether the live simulation runs, and what became of the run tried last: the symbols it left out and why, the supply wires powered by their names, and the problem that stopped it. |
+| `simulation.controls()` | `simulation:read` | Schematic editor: what a person can change while the live simulation runs (a switch, a button, a potentiometer), each with its symbol, kind and value now. |
+| `simulation.read({refs?, settleMs?})` | `simulation:read` | Schematic editor: the values the sheet shows now, per symbol, after waiting `settleMs` (at most 2000), and the tail of each chip’s serial console. |
+| `simulation.start()` | `simulation:control` | Schematic editor: Play, as the toolbar button. Resolves when the simulation runs, or with why it did not start. The document is not changed. |
+| `simulation.stop()` | `simulation:control` | Schematic editor: stop the live simulation; the status after it. |
+| `simulation.setControl({ref, control?, value?, pressMs?})` | `simulation:control` | Schematic editor: set one control of the running simulation: a toggle on or off, a range to a number, or a momentary held for `pressMs` and released. The document is not changed. |
 | `editor.frame({x, y, halfW, halfH} or {refs}, file?)` | `editor:overlay` | Move the person's view: to an area (centre and half-extents in mm), or around parts by reference (a pin's `C1.1` frames its part). On a sheet it is the sheet on screen; `file` (a sheet's project path) goes to that sheet of the hierarchy first. Returns the area shown and the parts found. Changes nothing. |
-| `simulation.status()`, `simulation.controls()`, `simulation.read({refs, settleMs})` | `simulation:read` | The live simulation of the open schematic: whether it runs and what the run left out; the controls a person can change (switches, buttons, sliders) with their values; the values the sheet shows now and the tail of each chip's serial console. Schematic editor only. |
-| `simulation.start()`, `simulation.stop()`, `simulation.setControl({ref, control, value or pressMs})` | `simulation:control` | Play and Stop, as the toolbar button; set one control (a toggle `"on"`/`"off"`, a range to a number, a button held for `pressMs`). Changes what the person watches, never the document. |
 <!-- END GENERATED HOST API -->
 
 ## Permissions
