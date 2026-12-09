@@ -179,7 +179,7 @@ declare const pcbjam: {
       exportSliceMs:number;exportSliceChars:number;exportTotalChars:number;readLeaseMs:number;
       uiCommandsPerWindow:number;uiCommandWindowMs:number;uiCommandBytes:number;commandTimeoutMs:number};
   }>};
-  project:{getInfo():Promise<{id:string;scope:string;name:string;readOnly:boolean}>};
+  project:{getInfo():Promise<{id:string;scope:string;name:string;readOnly:boolean;copy?:{id:string;label:string};library?:{id:string}}>};
   documents:{
     /** File names from the editor's project catalog; no handles for closed docs. */
     list(options?:{cursor?:number;limit?:number}):Promise<{files:{name:string;kind:string;current:boolean}[];nextCursor:number|null}>;

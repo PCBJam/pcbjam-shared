@@ -31,7 +31,7 @@ permissions. `context.get()` needs no additional permission.
 | `net.fetch(url, {method?, headers?, body?})` | `direct:<hostname>` per declared site | An HTTPS request straight from the plugin to a site declared in `network`: no cookies, referrer, cache or redirects; GET/POST, up to 1 MiB back. The site must answer CORS. |
 | `ui.openExternal(url)` | `ui:open-external` | Open an https page of one of the plugin’s approved endpoint sites in a new tab after the user confirms; opened or cancelled. |
 | `context.get()` | None extra | Editor name, read-only state, supported host methods and limits. |
-| `project.getInfo()` | `project:read-info` | Current project ID, scope, name and editor read-only state; `copy` ({id, label}) when the tab shows a working copy other than the project's default. |
+| `project.getInfo()` | `project:read-info` | Current project ID, scope, name and editor read-only state; `copy` ({id, label}) when the tab shows a working copy other than the project's default. In a library opened in its own symbol or footprint editor there is no project: `library` ({id}) is set and `id` is the library's. |
 | `documents.list({cursor?, limit?})` | `project:read-info` | Paged project design-file names; defaults cursor 0, limit 50. |
 | `documents.getCurrent()` | `documents:read` | Current document handle, name, revision and read-only state. |
 | `documents.snapshot(ref)` | `documents:read` | Bounded canonical content at an exact document revision. |

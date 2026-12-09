@@ -271,7 +271,8 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
     const activate = async (startup: boolean) => {
         const result = await platformRequest('activations','POST',{
             pluginId:options.plugin.pluginId,digest:options.plugin.digest,generation:options.plugin.generation,
-            projectId:options.documents!.projectInfo().id,document:options.context().fileName,surface:'editor:'+options.context().tool,
+            // A library opened in its own editor has no project: the activation names the library.
+            ...(options.documents!.projectInfo().library?{libId:options.documents!.projectInfo().library!.id}:{projectId:options.documents!.projectInfo().id}),document:options.context().fileName,surface:'editor:'+options.context().tool,
             runtimeVersion:platformConfiguration()!.runtimeVersion,protocolVersion:1,...(startup?{}:{startup:false}),
         },signal);
         if(closed){void platformRequest('activations/'+result.id,'DELETE').catch(()=>{});throw new Error('Plugin stopped');}
@@ -497,7 +498,9 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
                 // The tab's working copy when it isn't the project's default (plugins 0025): id and label only.
                 const copy = info.copy && typeof info.copy.id === 'string' && typeof info.copy.label === 'string'
                     ? { copy: { id: info.copy.id.slice(0, 100), label: info.copy.label.slice(0, 200) } } : {};
-                return { id: info.id, scope: info.scope, name: info.name, readOnly: context.readOnly, ...copy };
+                // In a library's own editor: the library, in place of a project (id is then the library's).
+                const library = info.library && typeof info.library.id === 'string' ? { library: { id: info.library.id.slice(0, 100) } } : {};
+                return { id: info.id, scope: info.scope, name: info.name, readOnly: context.readOnly, ...copy, ...library };
             }
             case 'documents.list': {
                 const files = options.documents!.catalog();
