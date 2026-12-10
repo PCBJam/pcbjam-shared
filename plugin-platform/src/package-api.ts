@@ -165,6 +165,16 @@ export const METHODS = {
     // changed body as one undo step. Nothing is saved: Save stays the person's. `rev` is what
     // the read answered; an apply made from an older read is refused.
     'library.current': request('library:read', z.object({ kind: z.enum(['symbol', 'footprint']) }).strict()),
+    // KiCad's own check of that part (the symbol editor's Check Symbol, the footprint editor's
+    // Footprint Checker), as rows of text; and select-and-zoom to pins (a symbol) or pads and
+    // items (a footprint), which changes nothing of the part.
+    'library.check': request('library:read', z.object({ kind: z.enum(['symbol', 'footprint']) }).strict()),
+    'library.show': request('library:read', z.object({
+        kind: z.enum(['symbol', 'footprint']),
+        pins: z.array(z.string().min(1).max(64)).max(400).optional(),
+        pads: z.array(z.string().min(1).max(64)).max(400).optional(),
+        uuids: z.array(z.string().regex(/^[0-9a-f-]{36}$/)).max(400).optional(),
+    }).strict()),
     'library.apply': request('library:write', z.object({
         kind: z.enum(['symbol', 'footprint']),
         label: z.string().min(1).max(100),

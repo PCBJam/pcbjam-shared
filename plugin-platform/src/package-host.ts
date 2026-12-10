@@ -149,6 +149,8 @@ export interface PackageHostOptions {
      *  schematic editor): read as shown, and replaced as one undo step. Absent on engines without it. */
     part?: {
         read(kind: 'symbol' | 'footprint'): unknown;
+        check?(kind: 'symbol' | 'footprint'): unknown;
+        show?(request: { kind: 'symbol' | 'footprint'; pins?: string[]; pads?: string[]; uuids?: string[] }, signal: AbortSignal): Promise<unknown>;
         apply(request: { kind: 'symbol' | 'footprint'; label: string; body: string; rev: string }, signal: AbortSignal): Promise<unknown>;
     };
     /** Draw the confirmation, then open `url` in a new tab (noopener). Never navigate the editor. */
@@ -351,6 +353,10 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             return !!options.savePart && !options.context().readOnly;
         if (method === 'library.current')
             return !!options.part;
+        if (method === 'library.check')
+            return !!options.part?.check;
+        if (method === 'library.show')
+            return !!options.part?.show;
         if (method === 'library.apply')
             return !!options.part && !options.context().readOnly;
         if (method === 'schematic.references')
@@ -753,6 +759,11 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
                 return { references: options.sheet!.references!() };
             case 'library.current':
                 return options.part!.read(params.kind);
+            case 'library.check':
+                return options.part!.check!(params.kind);
+            case 'library.show':
+                // Selection and zoom in the library editor; the part is not changed.
+                return options.part!.show!(params, signal);
             case 'library.apply':
                 // One undo step in the library editor's unsaved part; nothing reaches the library.
                 return options.part!.apply(params, signal);

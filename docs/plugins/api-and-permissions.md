@@ -67,6 +67,10 @@ permissions. `context.get()` needs no additional permission.
 | `ui.overlay.show({target, text, title?, lostText?, placement?, spotlight?, pulse?})` | `editor:overlay` | Show one pointer card at a target until cleared or the plugin stops; shown or not-found (the target is not on screen now). Refused while a tour runs. |
 | `ui.overlay.clear()` | `editor:overlay` | Remove the plugin’s pointer; resolves to null. |
 | `parts.save({displayName, symbol?, footprint?, place})` | `library:write-parts` | Save a symbol and/or footprint the plugin ships into its own team library after the user confirms; optionally place the symbol. saved (library, lib ids) or cancelled. |
+| `library.current(kind)` | `library:read` | The symbol or footprint open in its editor (`kind`: `'symbol'` or `'footprint'`), as text, unsaved changes included: `{open, lib, name, body, rev, modified, readOnly, …}`; `{open: false}` when none is open. A derived symbol comes flattened, with `extends` naming its parent. |
+| `library.check(kind)` | `library:read` | KiCad's own check of that part (Check Symbol, Footprint Checker) without its dialog: `{open, lib, name, rev, messages}`. A symbol's messages are text; a footprint's are `{error, detail?, pads?}`. |
+| `library.show({kind, pins?, pads?, uuids?})` | `library:read` | Selects pins (a symbol) or pads and items by uuid (a footprint) in that editor and zooms to them. Changes nothing of the part. |
+| `library.apply({kind, label, body, rev})` | `library:write` | Replaces the open part with `body` as one undo step named `label`, when the editor still shows what `rev` was read from. Nothing is saved. A derived symbol takes only its fields. |
 | `schematic.symbols()` | `documents:read` | Schematic editor: placed symbols on the shown sheet with uuid, libId, ref, value, footprint, angle, mirror and position (x, y). |
 | `schematic.connectivity()` | `documents:read` | Schematic editor: nets with a pin on the shown sheet, each pin with uuid, ref, libId, pin, name and noConnect. |
 | `schematic.references()` | `documents:read` | Schematic editor: every reference of the hierarchy (power symbols left out), each with its uuid, sheet instance and project file; editor.frame({refs}) takes the person to one. |
@@ -107,6 +111,8 @@ feature uses: every extra line is a reason to decline.
 | `ui:open-external` | Open pages of this plugin's approved sites in a new browser tab, after you confirm | `ui.openExternal` |
 | `editor:overlay` | Show guided tours and pointers over the editor, labelled with this plugin's name | `tour.start`, `tour.stop`, `tour.status`, `ui.overlay.show`, `ui.overlay.clear`, `editor.highlight`, `editor.frame` |
 | `library:write-parts` | Save parts this plugin ships into its own team library and place them, confirmed by you | `parts.save` |
+| `library:read` | Read the symbol or footprint open in its editor, including changes you have not saved | `library.current`, `library.check`, `library.show` |
+| `library:write` | Change the symbol or footprint open in its editor; each change is one undo step, and saving stays yours | `library.apply` |
 | `board:write` | Change and delete items on your boards; each change is one undo step | `board.edit`, `board.updateFromSchematic` |
 | `schematic:write` | Change and delete items on your schematics; each change is one undo step | `schematic.edit` |
 | `editor:interact` | Ask you to click a point on the canvas | `editor.pickPoint` |

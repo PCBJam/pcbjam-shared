@@ -102,6 +102,9 @@ declare const __clearTimer: (message: string) => void;
         // The part open in a library editor (needs library:read / library:write).
         library: Object.freeze({
             current: (kind: unknown = 'symbol') => call('library.current', { kind }),
+            check: (kind: unknown = 'symbol') => call('library.check', { kind }),
+            show: ({ kind = 'symbol', pins, pads, uuids }: any = {}) =>
+                call('library.show', { kind, ...(pins === undefined ? {} : { pins }), ...(pads === undefined ? {} : { pads }), ...(uuids === undefined ? {} : { uuids }) }),
             apply: ({ kind = 'symbol', label, body, rev }: any = {}) => call('library.apply', { kind, label, body, rev }),
         }),
         exports: Object.freeze({
