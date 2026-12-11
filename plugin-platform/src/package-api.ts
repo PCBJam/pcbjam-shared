@@ -174,6 +174,11 @@ export const METHODS = {
         pins: z.array(z.string().min(1).max(64)).max(400).optional(),
         pads: z.array(z.string().min(1).max(64)).max(400).optional(),
         uuids: z.array(z.string().regex(/^[0-9a-f-]{36}$/)).max(400).optional(),
+        // A footprint: the row of the properties panel to select with the items ("Size X"); measuring rulers,
+        // each [x0, y0, x1, y1] in mm from the footprint's origin; `clear` alone takes the last rulers away.
+        property: z.string().min(1).max(60).optional(),
+        rulers: z.array(z.tuple([z.number().finite(), z.number().finite(), z.number().finite(), z.number().finite()])).max(8).optional(),
+        clear: z.boolean().optional(),
     }).strict()),
     // The editor's own Save on that part (what File > Save does there). The person asked for it: a Save
     // button beside an applied change, or Cmd/Ctrl+S pressed while the keyboard is in the plugin's page.

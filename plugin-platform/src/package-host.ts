@@ -151,7 +151,7 @@ export interface PackageHostOptions {
         read(kind: 'symbol' | 'footprint'): unknown;
         check?(kind: 'symbol' | 'footprint'): unknown;
         save?(kind: 'symbol' | 'footprint', signal: AbortSignal): Promise<unknown>;
-        show?(request: { kind: 'symbol' | 'footprint'; pins?: string[]; pads?: string[]; uuids?: string[] }, signal: AbortSignal): Promise<unknown>;
+        show?(request: { kind: 'symbol' | 'footprint'; pins?: string[]; pads?: string[]; uuids?: string[]; property?: string; rulers?: Array<[number, number, number, number]>; clear?: boolean }, signal: AbortSignal): Promise<unknown>;
         apply(request: { kind: 'symbol' | 'footprint'; label: string; body: string; rev: string }, signal: AbortSignal): Promise<unknown>;
     };
     /** Draw the confirmation, then open `url` in a new tab (noopener). Never navigate the editor. */
