@@ -103,6 +103,7 @@ declare const __clearTimer: (message: string) => void;
         library: Object.freeze({
             current: (kind: unknown = 'symbol') => call('library.current', { kind }),
             check: (kind: unknown = 'symbol') => call('library.check', { kind }),
+            save: (kind: unknown = 'symbol') => call('library.save', { kind }),
             show: ({ kind = 'symbol', pins, pads, uuids }: any = {}) =>
                 call('library.show', { kind, ...(pins === undefined ? {} : { pins }), ...(pads === undefined ? {} : { pads }), ...(uuids === undefined ? {} : { uuids }) }),
             apply: ({ kind = 'symbol', label, body, rev }: any = {}) => call('library.apply', { kind, label, body, rev }),

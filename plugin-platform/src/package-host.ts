@@ -150,6 +150,7 @@ export interface PackageHostOptions {
     part?: {
         read(kind: 'symbol' | 'footprint'): unknown;
         check?(kind: 'symbol' | 'footprint'): unknown;
+        save?(kind: 'symbol' | 'footprint', signal: AbortSignal): Promise<unknown>;
         show?(request: { kind: 'symbol' | 'footprint'; pins?: string[]; pads?: string[]; uuids?: string[] }, signal: AbortSignal): Promise<unknown>;
         apply(request: { kind: 'symbol' | 'footprint'; label: string; body: string; rev: string }, signal: AbortSignal): Promise<unknown>;
     };
@@ -359,6 +360,8 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             return !!options.part?.show;
         if (method === 'library.apply')
             return !!options.part && !options.context().readOnly;
+        if (method === 'library.save')
+            return !!options.part?.save && !options.context().readOnly;
         if (method === 'schematic.references')
             return !!options.sheet?.references && options.context().tool === 'eeschema';
         if (method.startsWith('schematic.'))
@@ -764,6 +767,8 @@ export async function mountPackagePlugin(container: HTMLElement, options: Packag
             case 'library.show':
                 // Selection and zoom in the library editor; the part is not changed.
                 return options.part!.show!(params, signal);
+            case 'library.save':
+                return options.part!.save!(params.kind, signal);
             case 'library.apply':
                 // One undo step in the library editor's unsaved part; nothing reaches the library.
                 return options.part!.apply(params, signal);

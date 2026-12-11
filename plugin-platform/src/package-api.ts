@@ -175,6 +175,9 @@ export const METHODS = {
         pads: z.array(z.string().min(1).max(64)).max(400).optional(),
         uuids: z.array(z.string().regex(/^[0-9a-f-]{36}$/)).max(400).optional(),
     }).strict()),
+    // The editor's own Save on that part (what File > Save does there). The person asked for it: a Save
+    // button beside an applied change, or Cmd/Ctrl+S pressed while the keyboard is in the plugin's page.
+    'library.save': request('library:write', z.object({ kind: z.enum(['symbol', 'footprint']) }).strict()),
     'library.apply': request('library:write', z.object({
         kind: z.enum(['symbol', 'footprint']),
         label: z.string().min(1).max(100),
