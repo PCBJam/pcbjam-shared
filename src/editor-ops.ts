@@ -14,7 +14,12 @@ import { z } from "zod";
  * editors' own surfaces need a .kicad_sch or .kicad_pcb), and it is authorized by the person's
  * role in the project, not by a file.
  */
-export const LIBRARY_EDITOR_DOCUMENTS: Readonly<Record<string, string>> = { "editor:symbol_editor": "@symbol-editor", "editor:footprint_editor": "@footprint-editor" };
+/**
+ * A plugin's page in the web app about a project or a library (a project's AI tab, a part's review page):
+ * no editor and no file either. Like a library editor, access goes by the person's role.
+ */
+export const WEB_PAGE_SURFACE = "web:page";
+export const LIBRARY_EDITOR_DOCUMENTS: Readonly<Record<string, string>> = { "editor:symbol_editor": "@symbol-editor", "editor:footprint_editor": "@footprint-editor", [WEB_PAGE_SURFACE]: "@web-page" };
 /** Whether `document` is the one a library editor's surface names. */
 export const isLibraryEditorDocument = (surface: string, document: string): boolean => LIBRARY_EDITOR_DOCUMENTS[surface] === document;
 

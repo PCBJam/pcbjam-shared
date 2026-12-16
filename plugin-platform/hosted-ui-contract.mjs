@@ -100,6 +100,12 @@ export const CONTRIBUTION_KINDS = Object.freeze({
   adminProject: { placeholders: ['{projectId}'] },
   userSettings: { placeholders: [] },
   projectSettings: { placeholders: ['{projectId}'], sections: ['git'] },
+  // A tab of a project's page, of a library's page, and a panel beside a part's review page (which part: the
+  // page's `context`). The page is about that project or library: its identity token can get the plugin a key
+  // for it (`api:project`).
+  projectPanel: { placeholders: ['{projectId}'] },
+  libraryPanel: { placeholders: ['{libId}'] },
+  partReview: { placeholders: ['{libId}'] },
 });
 const contributionFail = (why) => {
   throw new Error('contributes: ' + why);
@@ -133,7 +139,7 @@ export function validateContributes(input) {
 }
 /** A contribution's page for one object: its placeholders filled in (ids of letters, digits, - and _). */
 export function contributionPath(path, values = {}) {
-  return path.replace(/\{(userId|projectId)\}/g, (_, key) => {
+  return path.replace(/\{(userId|projectId|libId)\}/g, (_, key) => {
     const v = values[key];
     if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(v)) throw new Error('contributes: ' + key + ' is missing');
     return v;

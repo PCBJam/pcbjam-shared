@@ -17,7 +17,7 @@ export function hostedUiPolicyText(ui: HostedUi): string;
 export function hostedUiUrl(ui: HostedUi): string;
 export function wellKnownProves(body: string, challengeHash: string): boolean;
 export function hostedFragment(hash: string, editors: readonly string[]): { nonce: string; parent: string } | null;
-export type ContributionKind = 'adminNav' | 'adminUser' | 'adminProject' | 'userSettings' | 'projectSettings';
+export type ContributionKind = 'adminNav' | 'adminUser' | 'adminProject' | 'userSettings' | 'projectSettings' | 'projectPanel' | 'libraryPanel' | 'partReview';
 export interface LabeledContribution { label: string; path: string }
 export interface SectionContribution { section: 'git'; path: string; height?: number }
 export interface Contributes {
@@ -26,7 +26,13 @@ export interface Contributes {
   adminProject?: LabeledContribution[];
   userSettings?: LabeledContribution[];
   projectSettings?: SectionContribution[];
+  /** A tab of a project's page. */
+  projectPanel?: LabeledContribution[];
+  /** A tab of a library's page. */
+  libraryPanel?: LabeledContribution[];
+  /** A panel beside a part's review page (a footprint's Check page, a symbol's Review page). */
+  partReview?: LabeledContribution[];
 }
 export const CONTRIBUTION_KINDS: Readonly<Record<ContributionKind, { placeholders: string[]; sections?: string[] }>>;
 export function validateContributes(input: unknown): Contributes | undefined;
-export function contributionPath(path: string, values?: { userId?: string; projectId?: string }): string;
+export function contributionPath(path: string, values?: { userId?: string; projectId?: string; libId?: string }): string;
