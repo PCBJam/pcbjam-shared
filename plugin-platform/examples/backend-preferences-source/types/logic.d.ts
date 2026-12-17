@@ -85,7 +85,7 @@ type PCBJamSimulationReading = {
   problem?:string;
 };
 // BEGIN GENERATED HOST METHODS
-type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "schematic.references" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "simulation.status" | "simulation.controls" | "simulation.read" | "simulation.start" | "simulation.stop" | "simulation.setControl" | "editor.frame";
+type PCBJamHostMethod = "http.request" | "http.upload" | "net.fetch" | "ui.openExternal" | "context.get" | "project.getInfo" | "documents.list" | "documents.getCurrent" | "documents.snapshot" | "documents.poll" | "documents.exportStart" | "documents.exportRead" | "board.geometryStart" | "items.list" | "items.get" | "selection.get" | "editor.select" | "storage.get" | "storage.set" | "storage.delete" | "storage.list" | "files.choose" | "files.readText" | "files.close" | "files.save" | "files.saveHtml" | "files.saveImage" | "exports.run" | "exports.runMany" | "exports.readJson" | "exports.bundle" | "files.saveBundle" | "editor.requestPlacement" | "board.edit" | "schematic.edit" | "library.current" | "library.check" | "library.show" | "library.save" | "library.apply" | "tour.start" | "tour.stop" | "tour.status" | "ui.overlay.show" | "ui.overlay.clear" | "parts.save" | "schematic.symbols" | "schematic.connectivity" | "schematic.references" | "board.updateFromSchematic" | "editor.pickPoint" | "editor.openFile" | "identity.token" | "editor.highlight" | "simulation.status" | "simulation.controls" | "simulation.read" | "simulation.start" | "simulation.stop" | "simulation.setControl" | "editor.frame";
 // END GENERATED HOST METHODS
 /** How KiCad writes the Gerber files of `exports.run('gerbers', ...)`. Left out: as before. */
 type PCBJamGerberOptions = {
@@ -117,6 +117,7 @@ type PCBJamDrillOptions = {
 declare function setTimeout(callback:(...args:any[])=>unknown,ms?:number,...args:any[]):number;
 declare function clearTimeout(id:number):void;
 /** A plugin edit's outcome (plugins 0023): the item ids it added, changed and removed, or the user said no. */
+type PCBJamPartKind='symbol'|'footprint';
 type PCBJamEditResult={status:'applied';added:string[];changed:string[];removed:string[]}|{status:'cancelled'};
 /** One line of KiCad's Update PCB report, as its dialog lists it. */
 type PCBJamUpdateLine={severity:'error'|'warning'|'action'|'info';text:string};
@@ -157,6 +158,26 @@ declare const pcbjam: {
    *  once the part is stored, not when it is placed. `cancelled`: the user declined. */
   parts:{save(part:{displayName:string;symbol?:{name:string;text:string};footprint?:{name:string;text:string};place:boolean}):
     Promise<{status:'saved';library:string;symbolLibId?:string;footprintLibId?:string}|{status:'cancelled'}>};
+  /** The symbol or footprint open in its editor, also when that editor was opened from the schematic or the board
+   *  editor. Reading needs `library:read`, changing needs `library:write`. `kind` is `'symbol'` when left out. */
+  library:{
+    /** The open part as text, unsaved changes included; `{open:false}` when none is open. A derived symbol comes
+     *  flattened, with `extends` naming its parent. Pass `rev` back to `apply`. */
+    current(kind?:PCBJamPartKind):Promise<{open:false}|{open:true;lib:string;name:string;body:string;rev:string;modified:boolean;readOnly:boolean;extends?:string;[more:string]:unknown}>;
+    /** KiCad's own check of the open part (Check Symbol, Footprint Checker) without its dialog. A symbol's
+     *  messages are text; a footprint's are `{error, detail?, pads?}`. */
+    check(kind?:PCBJamPartKind):Promise<{open:false;unsupported?:boolean}|{open:true;lib:string;name:string;rev:string;messages:(string|{error:string;detail?:string;pads?:string[]})[]}>;
+    /** Select pins (a symbol) or pads and items by uuid (a footprint) and bring them into view. For a footprint
+     *  also: `property` selects that row of the properties panel, `rulers` draws measuring rulers (each
+     *  `[x0, y0, x1, y1]` in mm from the footprint's origin) until the next call, and `clear:true` alone removes
+     *  them. The part is not changed. */
+    show(what:{kind?:PCBJamPartKind;pins?:string[];pads?:string[];uuids?:string[];property?:string;rulers?:[number,number,number,number][];clear?:boolean}):Promise<{status:'shown';shown:number}>;
+    /** Replace the open part with `body` as one undo step named `label`. Refused when the editor no longer shows
+     *  what `rev` was read from. Nothing is saved. A derived symbol takes only its fields. */
+    apply(change:{kind?:PCBJamPartKind;label:string;body:string;rev:string}):Promise<{status:'applied';rev:string}>;
+    /** The editor's own Save on the open part, as File > Save does: for a Save button the person presses, or
+     *  Cmd/Ctrl+S pressed in your page. */
+    save(kind?:PCBJamPartKind):Promise<{status:'saved';modified:boolean}>};
   /** Schematic editor only (needs `documents:read`): the shown sheet as the engine sees it. */
   schematic:{symbols():Promise<PCBJamSheetSymbol[]>;connectivity():Promise<PCBJamSheetNet[]>;
     /** Schematic editor, needs `documents:read`: every reference of the open schematic's hierarchy, on every sheet,
@@ -165,7 +186,7 @@ declare const pcbjam: {
     /** Schematic editor, shown sheet, needs `schematic:write`. Like `board.edit` for `(symbol …)`, `(wire …)`,
      *  `(junction …)`, `(no_connect …)`, labels, `(text …)` and shapes; `libSymbols` carries `(symbol "Lib:Name" …)`
      *  definitions for symbols the sheet doesn't have yet. */
-    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[];libSymbols?:string[]}):Promise<PCBJamEditResult>};
+    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[];libSymbols?:string[];ask?:string}):Promise<PCBJamEditResult>};
   handle(command:string,handler:(params:any)=>unknown|Promise<unknown>):void;
   context:{get():Promise<{
     tool:string;fileName:string;readOnly:boolean;canPlaceItems:boolean;
@@ -179,7 +200,7 @@ declare const pcbjam: {
       exportSliceMs:number;exportSliceChars:number;exportTotalChars:number;readLeaseMs:number;
       uiCommandsPerWindow:number;uiCommandWindowMs:number;uiCommandBytes:number;commandTimeoutMs:number};
   }>};
-  project:{getInfo():Promise<{id:string;scope:string;name:string;readOnly:boolean}>};
+  project:{getInfo():Promise<{id:string;scope:string;name:string;readOnly:boolean;copy?:{id:string;label:string};library?:{id:string}}>};
   documents:{
     /** File names from the editor's project catalog; no handles for closed docs. */
     list(options?:{cursor?:number;limit?:number}):Promise<{files:{name:string;kind:string;current:boolean}[];nextCursor:number|null}>;
@@ -255,7 +276,7 @@ declare const pcbjam: {
      *  adds it; nets must already exist. `remove` takes top-level item ids. All or nothing: errors carry `code`
      *  (HELD: a collaborator holds an item, MISSING, INVALID, UNKNOWN_NET, BUSY, READ_ONLY). More than 50
      *  items ask the user first (`cancelled`). */
-    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[]}):Promise<PCBJamEditResult>;
+    edit(edit:{label:string;upsert?:{sexpr:string}[];remove?:string[];ask?:string}):Promise<PCBJamEditResult>;
     /** PCB editor only. The open board as shapes the editor computed, so you draw polygons instead of re-deriving
      *  pads, arcs and text: `board` (bbox, outline polygons, net names when tracks/zones are included), one record per
      *  footprint (ref, value, side, pos, angle, bbox, attrs, fields, pads with per-side polygons and hole polygons,
